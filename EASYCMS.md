@@ -27,6 +27,7 @@ WITHOUT ANY WARRANTY.
 | XMR: seal player actions without OpenSSL's RC4 when it is unavailable | `lib/XMR/PlayerAction.php` | `xmr-rc4.sh` |
 | OAuth authorize page: return to it after signing in | `frontend/src/routes/index.tsx` | `authorize-login.sh` |
 | German: translations missing from 4.5.1's sign-in page | `locale/de.mo`, `locale/easycms/de.po` (new) | `translations.sh` |
+| easyCMS widget types and templates | `custom/modules/` (new) | copied into the custom modules folder, then enabled |
 
 Each commit message explains the change. The PHP files in this branch are
 byte for byte the files the servers run (checked against the running
@@ -45,6 +46,31 @@ Three of the changes are installed differently from how they appear here:
   values of `waiting-message.sh`).
 - **The German translations** are only installed on CMSs whose language is
   German. `locale/de.mo` here is that merged file as it runs.
+
+## Our widget types and templates
+
+`custom/modules/` holds the widget types and templates easyCMS adds to Xibo,
+exactly as the servers run them (Xibo loads custom modules from
+`/var/www/cms/custom/modules`, a mounted folder):
+
+- `custom/modules/easycms-*.xml`: 14 widget types (Promotion, Welcome, Opening
+  hours, Info bar, Notice, Timetable, Counter, People, Now & next, Directory,
+  Menu wall, Sports, QR code, News frame);
+- `custom/modules/templates/*.xml`: 6 templates for Xibo's own widgets (menu
+  boards, food, effects, rooms, weather);
+- `custom/modules/assets/`: the fonts they use (SIL Open Font License, the
+  licence next to each font), country flags (flag-icons, MIT, see
+  `flags/LICENSE-flag-icons.txt`) and weather backgrounds.
+
+Two templates are generated, and their source is in `easycms/src/`:
+`easycms-studio-food.xml` from `xibo/templates/build-food.py` (Python 3.12+),
+and `easycms-studio-rooms.xml` from `xibo/templates/build-rooms.mjs` (Node),
+which embeds `xibo/studio/rooms-board.js`. Run them from `easycms/src`; each
+writes its XML next to itself, identical to the one in `custom/modules/templates/`.
+
+They are free software under the same licence as Xibo, the GNU Affero
+General Public License version 3 or any later version (the fonts and flags
+keep their own licences).
 
 ## Not in this branch
 

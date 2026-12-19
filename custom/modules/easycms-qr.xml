@@ -1,0 +1,340 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS QR code: a QR code people scan with their phone, with a line of
+  words under it. Used by easyCMS Studio's zone designs ("Make your own
+  layout") and available in the Layout Editor toolbox under easyCMS.
+  The code is drawn on the screen itself, by the same function Studio draws
+  it with (xibo/studio/qr.js qrMatrix, copied between QR-START and QR-END;
+  zones-build.test.mjs checks they are identical). It needs no internet.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  It fills its region, whatever its shape: the code as large as fits, square.
+-->
+<module>
+    <id>easycms-qr</id>
+    <name>easyCMS QR code</name>
+    <author>easyCMS</author>
+    <description>A QR code that people scan with their phone, with a line of words under it</description>
+    <icon>fa fa-qrcode</icon>
+    <class></class>
+    <type>easycms-qr</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>10</defaultDuration>
+    <startWidth>400</startWidth>
+    <startHeight>400</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="url" type="text">
+            <title>Where it leads</title>
+            <helpText>The web address (or any text) the code opens on a phone.</helpText>
+            <default>https://www.myeasycms.com</default>
+        </property>
+        <property id="caption" type="text">
+            <title>Words under it</title>
+            <helpText>Optional, for example "Scan for our menu".</helpText>
+            <default></default>
+        </property>
+        <property id="codeColor" type="color">
+            <title>Code colour</title>
+            <helpText>Keep it dark on a light background: phones read that best.</helpText>
+            <default>#000000</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#FFFFFF</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <twig><![CDATA[
+<div class="qr"><div class="code"></div>{% if caption %}<div class="caption">{{caption}}</div>{% endif %}</div>
+        ]]></twig>
+        <style><![CDATA[
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{codeColor}}; font-family: "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.qr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.code svg { display: block; }
+.caption { font-weight: 700; text-align: center; line-height: 1.15; padding: 0 4%; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// QR-START
+function qrMatrix(text, forceMask) {
+  var ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
+  var BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
+  var bytes = [];
+  var s = unescape(encodeURIComponent(String(text)));
+  for (var i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+  var rawModules = function (v) {
+    var r = (16 * v + 128) * v + 64;
+    if (v >= 2) {
+      var n = Math.floor(v / 7) + 2;
+      r -= (25 * n - 10) * n - 55;
+      if (v >= 7) r -= 36;
+    }
+    return r;
+  };
+  var dataCodewords = function (v) { return Math.floor(rawModules(v) / 8) - ECC[v] * BLOCKS[v]; };
+  var ver = 1;
+  for (; ver <= 40; ver++) if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= dataCodewords(ver) * 8) break;
+  if (ver > 40) throw new Error('Too long for a QR code');
+  // The bits: byte mode, the count, the bytes, the end, then padding.
+  var bits = [];
+  var put = function (val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1); };
+  put(4, 4);
+  put(bytes.length, ver < 10 ? 8 : 16);
+  for (i = 0; i < bytes.length; i++) put(bytes[i], 8);
+  var cap = dataCodewords(ver) * 8;
+  put(0, Math.min(4, cap - bits.length));
+  put(0, (8 - (bits.length % 8)) % 8);
+  for (var pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
+  var data = [];
+  for (i = 0; i < bits.length; i += 8) {
+    var byte = 0;
+    for (var j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    data.push(byte);
+  }
+  // Reed-Solomon error correction, block by block, then interleaved.
+  var mul = function (x, y) {
+    var z = 0;
+    for (var k = 7; k >= 0; k--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11d);
+      z ^= ((y >>> k) & 1) * x;
+    }
+    return z;
+  };
+  var degree = ECC[ver];
+  var divisor = [];
+  for (i = 0; i < degree - 1; i++) divisor.push(0);
+  divisor.push(1);
+  var root = 1;
+  for (i = 0; i < degree; i++) {
+    for (j = 0; j < divisor.length; j++) {
+      divisor[j] = mul(divisor[j], root);
+      if (j + 1 < divisor.length) divisor[j] ^= divisor[j + 1];
+    }
+    root = mul(root, 2);
+  }
+  var remainder = function (dat) {
+    var res = divisor.map(function () { return 0; });
+    dat.forEach(function (b) {
+      var factor = b ^ res.shift();
+      res.push(0);
+      divisor.forEach(function (coef, n) { res[n] ^= mul(coef, factor); });
+    });
+    return res;
+  };
+  var numBlocks = BLOCKS[ver];
+  var rawCodewords = Math.floor(rawModules(ver) / 8);
+  var numShort = numBlocks - (rawCodewords % numBlocks);
+  var shortLen = Math.floor(rawCodewords / numBlocks);
+  var blocks = [];
+  for (i = 0, j = 0; i < numBlocks; i++) {
+    var dat = data.slice(j, j + shortLen - degree + (i < numShort ? 0 : 1));
+    j += dat.length;
+    var ecc = remainder(dat);
+    if (i < numShort) dat.push(0);
+    blocks.push(dat.concat(ecc));
+  }
+  var codewords = [];
+  for (i = 0; i < blocks[0].length; i++) {
+    for (j = 0; j < blocks.length; j++) if (i !== shortLen - degree || j >= numShort) codewords.push(blocks[j][i]);
+  }
+  // The modules: finders, timing, alignment, format and version areas, then the data.
+  var size = ver * 4 + 17;
+  var dark = [];
+  var fixed = [];
+  for (i = 0; i < size; i++) {
+    dark.push([]);
+    fixed.push([]);
+    for (j = 0; j < size; j++) {
+      dark[i].push(false);
+      fixed[i].push(false);
+    }
+  }
+  var set = function (x, y, d) {
+    dark[y][x] = d;
+    fixed[y][x] = true;
+  };
+  for (i = 0; i < size; i++) {
+    set(6, i, i % 2 === 0);
+    set(i, 6, i % 2 === 0);
+  }
+  var finder = function (cx, cy) {
+    for (var dy = -4; dy <= 4; dy++) {
+      for (var dx = -4; dx <= 4; dx++) {
+        var dist = Math.max(Math.abs(dx), Math.abs(dy));
+        var x = cx + dx;
+        var y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dist !== 2 && dist !== 4);
+      }
+    }
+  };
+  finder(3, 3);
+  finder(size - 4, 3);
+  finder(3, size - 4);
+  var align = [];
+  if (ver > 1) {
+    var na = Math.floor(ver / 7) + 2;
+    var step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2;
+    align = [6];
+    for (var p = size - 7; align.length < na; p -= step) align.splice(1, 0, p);
+  }
+  for (i = 0; i < align.length; i++) {
+    for (j = 0; j < align.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) continue;
+      for (var ay = -2; ay <= 2; ay++) for (var ax = -2; ax <= 2; ax++) set(align[i] + ax, align[j] + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+    }
+  }
+  var bit = function (v, n) { return ((v >>> n) & 1) !== 0; };
+  var drawFormat = function (mask) {
+    var d = mask; // error correction M is 00
+    var rem = d;
+    for (var k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var f = ((d << 10) | rem) ^ 0x5412;
+    for (k = 0; k <= 5; k++) set(8, k, bit(f, k));
+    set(8, 7, bit(f, 6));
+    set(8, 8, bit(f, 7));
+    set(7, 8, bit(f, 8));
+    for (k = 9; k < 15; k++) set(14 - k, 8, bit(f, k));
+    for (k = 0; k < 8; k++) set(size - 1 - k, 8, bit(f, k));
+    for (k = 8; k < 15; k++) set(8, size - 15 + k, bit(f, k));
+    set(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7) {
+    var vr = ver;
+    for (i = 0; i < 12; i++) vr = (vr << 1) ^ ((vr >>> 11) * 0x1f25);
+    var vb = (ver << 12) | vr;
+    for (i = 0; i < 18; i++) {
+      var a = size - 11 + (i % 3);
+      var b2 = Math.floor(i / 3);
+      set(a, b2, bit(vb, i));
+      set(b2, a, bit(vb, i));
+    }
+  }
+  var at = 0;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var vert = 0; vert < size; vert++) {
+      for (j = 0; j < 2; j++) {
+        var x = right - j;
+        var y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+        if (!fixed[y][x] && at < codewords.length * 8) {
+          dark[y][x] = bit(codewords[at >>> 3], 7 - (at & 7));
+          at++;
+        }
+      }
+    }
+  }
+  var flip = function (mask) {
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var inv;
+        if (mask === 0) inv = (x + y) % 2 === 0;
+        else if (mask === 1) inv = y % 2 === 0;
+        else if (mask === 2) inv = x % 3 === 0;
+        else if (mask === 3) inv = (x + y) % 3 === 0;
+        else if (mask === 4) inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+        else if (mask === 5) inv = ((x * y) % 2) + ((x * y) % 3) === 0;
+        else if (mask === 6) inv = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0;
+        else inv = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0;
+        if (!fixed[y][x] && inv) dark[y][x] = !dark[y][x];
+      }
+    }
+  };
+  var penalty = function () {
+    var score = 0;
+    var addRun = function (len, h) {
+      if (h[0] === 0) len += size;
+      h.pop();
+      h.unshift(len);
+    };
+    var count = function (h) {
+      var n = h[1];
+      var core = n > 0 && h[2] === n && h[3] === n * 3 && h[4] === n && h[5] === n;
+      return (core && h[0] >= n * 4 && h[6] >= n ? 1 : 0) + (core && h[6] >= n * 4 && h[0] >= n ? 1 : 0);
+    };
+    var line = function (get) {
+      var colour = false;
+      var run = 0;
+      var h = [0, 0, 0, 0, 0, 0, 0];
+      for (var n = 0; n < size; n++) {
+        if (get(n) === colour) {
+          run++;
+          if (run === 5) score += 3;
+          else if (run > 5) score++;
+        } else {
+          addRun(run, h);
+          if (!colour) score += count(h) * 40;
+          colour = get(n);
+          run = 1;
+        }
+      }
+      if (colour) {
+        addRun(run, h);
+        run = 0;
+      }
+      run += size;
+      addRun(run, h);
+      score += count(h) * 40;
+    };
+    for (var r = 0; r < size; r++) {
+      line(function (n) { return dark[r][n]; });
+      line(function (n) { return dark[n][r]; });
+    }
+    var total = 0;
+    for (var yy = 0; yy < size; yy++) {
+      for (var xx = 0; xx < size; xx++) {
+        if (dark[yy][xx]) total++;
+        if (yy < size - 1 && xx < size - 1) {
+          var c = dark[yy][xx];
+          if (c === dark[yy][xx + 1] && c === dark[yy + 1][xx] && c === dark[yy + 1][xx + 1]) score += 3;
+        }
+      }
+    }
+    score += (Math.ceil(Math.abs(total * 20 - size * size * 10) / (size * size)) - 1) * 10;
+    return score;
+  };
+  var best = forceMask;
+  if (best === undefined || best === null) {
+    var lowest = Infinity;
+    for (var m = 0; m < 8; m++) {
+      flip(m);
+      drawFormat(m);
+      var pen = penalty();
+      if (pen < lowest) {
+        lowest = pen;
+        best = m;
+      }
+      flip(m);
+    }
+  }
+  flip(best);
+  drawFormat(best);
+  return dark;
+}
+// QR-END
+// The code as large as the region allows, square, with its quiet zone; the words under it.
+var easycmsQr = function () {
+  var w = $(window).width(), h = $(window).height();
+  var caption = $(target).find('.caption');
+  var capPx = caption.length ? Math.max(10, Math.round(Math.min(h * 0.08, w * 0.07))) : 0;
+  caption.css({ 'font-size': capPx + 'px', 'max-width': w + 'px' });
+  var side = Math.max(16, Math.floor(Math.min(w * 0.94, h * 0.94 - (capPx ? capPx * 1.6 : 0))));
+  var m;
+  try { m = qrMatrix(properties.url || ' '); } catch (e) { m = qrMatrix(' '); }
+  var n = m.length + 8, d = '';
+  for (var y = 0; y < m.length; y++) for (var x = 0; x < m.length; x++) if (m[y][x]) d += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
+  var colour = /^#[0-9a-f]{6}$/i.test(properties.codeColor || '') ? properties.codeColor : '#000000';
+  $(target).find('.code').html('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" width="' + side + '" height="' + side + '" shape-rendering="crispEdges"><path fill="' + colour + '" d="' + d + '"/></svg>');
+};
+easycmsQr();
+$(window).on('resize', easycmsQr);
+    ]]></onRender>
+</module>

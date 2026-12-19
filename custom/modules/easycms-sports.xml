@@ -1,0 +1,345 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Sports: match-day screens for a stadium or a sports arena, any sport.
+  One widget, five modes: the next match (two teams, logos, when), the score,
+  a team sheet ("number | name | position"), a league table ("team | values",
+  one row highlighted) and one big arrow. Used by easyCMS Studio's sports
+  designs and available in the Layout Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080, or 1080 × 1920 on a portrait screen, and scaled to its region.
+-->
+<module>
+    <id>easycms-sports</id>
+    <name>easyCMS Sports</name>
+    <author>easyCMS</author>
+    <description>Match day: next match, score, team sheet, league table, a big arrow</description>
+    <icon>fa fa-futbol-o</icon>
+    <class></class>
+    <type>easycms-sports</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="mode" type="dropdown" mode="single">
+            <title>What it shows</title>
+            <default>fixture</default>
+            <options>
+                <option name="fixture">Next match: two teams, when and where</option>
+                <option name="score">Score: two teams and the score</option>
+                <option name="lineup">Team sheet: numbers and names</option>
+                <option name="table">League table</option>
+                <option name="arrow">One big arrow</option>
+            </options>
+        </property>
+        <property id="eyebrow" type="text">
+            <title>Small line above</title>
+            <default>Premier Division · Matchday 9</default>
+        </property>
+        <property id="title" type="text">
+            <title>Heading</title>
+            <helpText>Team sheet, league table and arrow.</helpText>
+            <default>Starting line-up</default>
+        </property>
+        <property id="home" type="text">
+            <title>Home team</title>
+            <default>FC Easy</default>
+        </property>
+        <property id="logo1" type="mediaSelector">
+            <title>Home team logo</title>
+        </property>
+        <property id="away" type="text">
+            <title>Away team</title>
+            <default>Real Signage</default>
+        </property>
+        <property id="logo2" type="mediaSelector">
+            <title>Away team logo</title>
+        </property>
+        <property id="homeScore" type="text">
+            <title>Home score</title>
+            <default>2</default>
+        </property>
+        <property id="awayScore" type="text">
+            <title>Away score</title>
+            <default>1</default>
+        </property>
+        <property id="when" type="text">
+            <title>When</title>
+            <helpText>Next match: the date and time. Score: the minute or the period.</helpText>
+            <default>Saturday 25 October · 15:00</default>
+        </property>
+        <property id="items" type="textArea">
+            <title>Lines</title>
+            <helpText>Team sheet: number | name | position. League table: team | then one value per column. Arrow: not used.</helpText>
+            <default>1 | Amara Diallo | Goalkeeper
+2 | Tom Nowak | Defender
+9 | Lukas Berg | Striker</default>
+        </property>
+        <property id="columns" type="text">
+            <title>Table columns</title>
+            <helpText>League table: the column names, separated by |.</helpText>
+            <default>P | W | D | L | Pts</default>
+        </property>
+        <property id="highlight" type="text">
+            <title>Team to highlight</title>
+            <helpText>League table: the row whose team contains this is highlighted.</helpText>
+            <default>FC Easy</default>
+        </property>
+        <property id="direction" type="text">
+            <title>Direction</title>
+            <helpText>Arrow: left, right, ahead, up, down, back, up left, up right, down left, down right.</helpText>
+            <default>right</default>
+        </property>
+        <property id="line" type="text">
+            <title>Line below</title>
+            <default>Tickets from €18 at the ticket office and online</default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>oswald</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#0B5D2E</default>
+        </property>
+        <property id="accentColor" type="color">
+            <title>Highlight colour</title>
+            <default>#FFD400</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="sp"></div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="quicksand"] { --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; --bg: {{backgroundColor}}; --fg: {{textColor}}; --ac: {{accentColor}}; }
+.sp { width: 1920px; height: 1080px; padding: 80px 120px; display: flex; flex-direction: column; overflow: hidden; }
+.sp-eyebrow { font-family: var(--display-font); font-weight: 700; font-size: calc(44px * var(--s)); letter-spacing: .12em; text-transform: uppercase; color: var(--ac); text-align: center; }
+.sp-title { font-family: var(--display-font); font-weight: 700; font-size: calc(100px * var(--s)); line-height: 1; white-space: nowrap; }
+.sp-line { margin-top: auto; font-size: calc(42px * var(--s)); opacity: .8; text-align: center; }
+/* Two teams (next match and score) */
+.sp-teams { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 60px; min-height: 0; }
+.sp-team { display: flex; flex-direction: column; align-items: center; gap: 36px; min-width: 0; }
+.sp-crest { width: calc(320px * var(--s)); height: calc(320px * var(--s)); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ac); color: var(--bg); font-family: var(--display-font); font-weight: 700; font-size: calc(130px * var(--s)); box-shadow: 0 0 0 12px rgba(255,255,255,.12); overflow: hidden; }
+.sp-crest.has-logo { background: transparent; box-shadow: none; border-radius: 0; }
+.sp-crest img { width: 100%; height: 100%; object-fit: contain; }
+.sp-name { font-family: var(--display-font); font-weight: 700; font-size: calc(84px * var(--s)); line-height: 1.05; text-align: center; max-width: 100%; white-space: nowrap; }
+.sp-vs { text-align: center; font-family: var(--display-font); font-weight: 700; font-size: calc(110px * var(--s)); color: var(--ac); opacity: .9; }
+.sp-when { align-self: center; margin-top: 30px; padding: 18px 56px; border-radius: 999px; background: var(--ac); color: var(--bg); font-family: var(--display-font); font-weight: 700; font-size: calc(64px * var(--s)); white-space: nowrap; max-width: 100%; }
+.sp-line.after-when { margin-top: 28px; }
+.sp-score { display: flex; align-items: center; gap: 30px; font-family: var(--display-font); font-weight: 700; font-size: calc(260px * var(--s)); line-height: 1; font-variant-numeric: tabular-nums; }
+.sp-score .dash { color: var(--ac); }
+.mode-score .sp-crest { width: calc(240px * var(--s)); height: calc(240px * var(--s)); font-size: calc(100px * var(--s)); }
+.mode-score .sp-when { margin-top: 10px; }
+.sp-live { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: #FF3B3B; margin-right: .35em; vertical-align: .08em; animation: sp-blink 1.4s infinite; }
+@keyframes sp-blink { 50% { opacity: .25; } }
+/* Team sheet */
+.sp-grid { flex: none; display: grid; grid-auto-flow: column; gap: 22px 50px; margin-top: 50px; min-height: 0; align-content: start; }
+.sp-player { display: flex; align-items: center; gap: 28px; font-size: calc(46px * var(--s)); min-width: 0; padding: 10px 0; border-bottom: 3px solid rgba(128,128,128,.25); }
+.sp-num { flex: none; width: calc(96px * var(--s)); height: calc(96px * var(--s)); border-radius: 18px; background: var(--ac); color: var(--bg); display: flex; align-items: center; justify-content: center; font-family: var(--display-font); font-weight: 700; font-size: calc(54px * var(--s)); }
+.sp-pname { font-family: var(--display-font); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-pos { margin-left: auto; font-size: .7em; opacity: .7; white-space: nowrap; }
+.mode-lineup .sp-line, .mode-table .sp-line { text-align: left; margin-top: 30px; }
+.sp-grid.is-dense .sp-pos { display: none; }
+/* League table */
+.sp-table { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: calc(46px * var(--s)); }
+.sp-table th { font-size: .62em; text-transform: uppercase; letter-spacing: .1em; opacity: .7; font-weight: 700; padding: 0 18px 14px; text-align: center; }
+.sp-table th.team { text-align: left; }
+.sp-table td { padding: 12px 18px; text-align: center; font-variant-numeric: tabular-nums; border-bottom: 3px solid rgba(128,128,128,.2); }
+.sp-table td.pos { width: 1%; font-family: var(--display-font); font-weight: 700; opacity: .7; }
+.sp-table td.team { text-align: left; font-family: var(--display-font); font-weight: 700; white-space: nowrap; width: 60%; }
+.sp-table td.last { font-family: var(--display-font); font-weight: 700; color: var(--ac); }
+.sp-table tr.is-us td { background: var(--ac); color: var(--bg); opacity: 1; }
+.sp-table tr.is-us td:first-child { border-radius: 16px 0 0 16px; }
+.sp-table tr.is-us td:last-child { border-radius: 0 16px 16px 0; }
+/* One big arrow */
+.mode-arrow { flex-direction: row; align-items: center; gap: 100px; }
+.sp-arrow { flex: none; width: calc(560px * var(--s)); height: calc(560px * var(--s)); border-radius: 50%; background: var(--ac); display: flex; align-items: center; justify-content: center; }
+.sp-arrow svg { width: 62%; height: 62%; overflow: visible; }
+.sp-arrow svg g { animation: sp-nudge 1.6s ease-in-out infinite; }
+@keyframes sp-nudge { 50% { transform: translateX(7px); } }
+.sp-arrow-copy { display: flex; flex-direction: column; gap: 30px; min-width: 0; flex: 1; }
+.mode-arrow .sp-title { font-size: calc(150px * var(--s)); white-space: normal; }
+.mode-arrow .sp-line { margin-top: 0; text-align: left; font-size: calc(54px * var(--s)); }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .sp { width: 1080px; height: 1920px; padding: 120px 70px; }
+.portrait .sp-teams { grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; gap: 30px; }
+.portrait .sp-crest { width: calc(300px * var(--s)); height: calc(300px * var(--s)); }
+.portrait .mode-score .sp-teams { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
+.portrait .mode-score .sp-score { grid-column: 1 / 3; grid-row: 2; justify-content: center; font-size: calc(240px * var(--s)); }
+.portrait .sp-when { font-size: calc(54px * var(--s)); padding: 16px 40px; }
+.portrait .sp-grid { grid-auto-flow: row; grid-template-columns: 1fr !important; grid-template-rows: none !important; gap: 14px; }
+.portrait .sp-title { font-size: calc(90px * var(--s)); }
+.portrait .sp-player { font-size: calc(54px * var(--s)); padding: 14px 0; }
+.portrait .sp-table { font-size: calc(40px * var(--s)); }
+.portrait .mode-arrow { flex-direction: column; justify-content: center; gap: 80px; text-align: center; }
+.portrait .mode-arrow .sp-title, .portrait .mode-arrow .sp-line { text-align: center; }
+.portrait .sp-arrow { width: calc(620px * var(--s)); height: calc(620px * var(--s)); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+var tall = document.documentElement.classList.contains('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'oswald');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return fit;
+};
+
+var p = properties, mode = p.mode || 'fixture';
+var $sp = $(target).find('.sp').addClass('mode-' + mode).empty();
+var txt = function (cls, t) { return $('<div>').addClass(cls).text(t == null ? '' : String(t)); };
+var lines = function (t) { return String(t || '').split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) { return l.split('|').map(function (c) { return c.trim(); }); }); };
+var initials = function (n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); };
+var crest = function (name, logo) {
+  var $c = $('<div class="sp-crest">');
+  if (logo) $c.addClass('has-logo').append($('<img alt="">').attr('src', logo));
+  else $c.text(initials(name));
+  return $c;
+};
+var team = function (name, logo) { return $('<div class="sp-team">').append(crest(name, logo), txt('sp-name', name)); };
+if (mode === 'fixture' || mode === 'score') {
+  if (p.eyebrow) $sp.append(txt('sp-eyebrow', p.eyebrow));
+  var mid = mode === 'score'
+    ? $('<div class="sp-score">').append($('<span>').text(p.homeScore || '0'), $('<span class="dash">').text('–'), $('<span>').text(p.awayScore || '0'))
+    : txt('sp-vs', 'VS');
+  $sp.append($('<div class="sp-teams">').append(team(p.home, p.logo1), mid, team(p.away, p.logo2)));
+  if (p.when) {
+    var $w = txt('sp-when', p.when);
+    if (mode === 'score') $w.prepend('<span class="sp-live"></span>');
+    $sp.append($w);
+  }
+  if (p.line) $sp.append(txt('sp-line after-when', p.line));
+} else if (mode === 'lineup') {
+  $sp.append(txt('sp-title', p.title));
+  var players = lines(p.items);
+  var cols = tall ? 1 : players.length > 12 ? 3 : players.length > 5 ? 2 : 1;
+  var rows = Math.ceil(players.length / cols) || 1;
+  var $g = $('<div class="sp-grid">').toggleClass('is-dense', cols === 3).css({ 'grid-template-rows': 'repeat(' + rows + ', auto)', 'grid-template-columns': 'repeat(' + cols + ', 1fr)' });
+  players.forEach(function (c) {
+    var $r = $('<div class="sp-player">').append(txt('sp-num', c[0]), txt('sp-pname', c[1] || ''));
+    if (c[2]) $r.append(txt('sp-pos', c[2]));
+    $g.append($r);
+  });
+  $sp.append($g);
+  if (p.line) $sp.append(txt('sp-line', p.line));
+} else if (mode === 'table') {
+  $sp.append(txt('sp-title', p.title));
+  var heads = String(p.columns || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
+  var $t = $('<table class="sp-table">'), $h = $('<tr>').append('<th></th>', $('<th class="team">').text(''));
+  heads.forEach(function (h) { $h.append($('<th>').text(h)); });
+  $t.append($h);
+  var hl = String(p.highlight || '').trim().toLowerCase();
+  lines(p.items).forEach(function (c, i) {
+    var $r = $('<tr>').append($('<td class="pos">').text(i + 1), $('<td class="team">').text(c[0]));
+    var n = Math.max(heads.length, c.length - 1);
+    for (var k = 1; k <= n; k++) $r.append($('<td>').toggleClass('last', k === n).text(c[k] || ''));
+    if (hl && String(c[0]).toLowerCase().indexOf(hl) >= 0) $r.addClass('is-us');
+    $t.append($r);
+  });
+  $sp.append($t);
+  if (p.line) $sp.append(txt('sp-line', p.line));
+} else if (mode === 'arrow') {
+  var ANGLES = { right: 0, left: 180, ahead: -90, straight: -90, up: -90, forward: -90, down: 90, back: 90, behind: 90,
+    'up right': -45, 'ahead right': -45, 'up left': -135, 'ahead left': -135, 'down right': 45, 'down left': 135 };
+  var d = String(p.direction || 'right').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
+  var a = ANGLES[d] == null ? 0 : ANGLES[d];
+  var svg = '<svg viewBox="0 0 100 100"><g><path d="M14 50h58M50 22l28 28-28 28" fill="none" stroke="' + String(p.backgroundColor || '#000').replace(/[^#0-9a-zA-Z(),.% ]/g, '') + '" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  $sp.append($('<div class="sp-arrow">').html(svg), $('<div class="sp-arrow-copy">').append(txt('sp-title', p.title), p.line ? txt('sp-line', p.line) : null));
+  $sp.find('.sp-arrow svg').css('transform', 'rotate(' + a + 'deg)');
+}
+var fit = easycmsStyle(properties, '.sp', '.sp-name, .sp-title, .sp-when, .sp-pname, .sp-eyebrow');
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+properties.widgetDesignWidth = tall ? 1080 : 1920;
+properties.widgetDesignHeight = tall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

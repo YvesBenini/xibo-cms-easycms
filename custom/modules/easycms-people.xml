@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS People: up to six people, each a photo (or their initials), a name
+  and a role. "Name | Role" one line each; photo 1 goes with the first line.
+  Used by easyCMS Studio's "People" design and available in the Layout
+  Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080, or 1080 × 1920 on a portrait screen, and scaled to its region.
+-->
+<module>
+    <id>easycms-people</id>
+    <name>easyCMS People</name>
+    <author>easyCMS</author>
+    <description>Faces, names and roles: the team, new starters, who is on duty</description>
+    <icon>fa fa-users</icon>
+    <class></class>
+    <type>easycms-people</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="title" type="text">
+            <title>Heading</title>
+            <default>Meet the team</default>
+        </property>
+        <property id="people" type="textArea">
+            <title>People</title>
+            <helpText>One line each: name | role.</helpText>
+            <default>Dr Sara Lind | GP
+Tom Berg | Practice nurse
+Anna Kowalska | Receptionist</default>
+        </property>
+        <property id="photo1" type="mediaSelector">
+            <title>Photo 1</title>
+            <helpText>Goes with line 1.</helpText>
+        </property>
+        <property id="photo2" type="mediaSelector">
+            <title>Photo 2</title>
+            <helpText>Goes with line 2.</helpText>
+        </property>
+        <property id="photo3" type="mediaSelector">
+            <title>Photo 3</title>
+            <helpText>Goes with line 3.</helpText>
+        </property>
+        <property id="photo4" type="mediaSelector">
+            <title>Photo 4</title>
+            <helpText>Goes with line 4.</helpText>
+        </property>
+        <property id="photo5" type="mediaSelector">
+            <title>Photo 5</title>
+            <helpText>Goes with line 5.</helpText>
+        </property>
+        <property id="photo6" type="mediaSelector">
+            <title>Photo 6</title>
+            <helpText>Goes with line 6.</helpText>
+        </property>
+        <property id="note" type="text">
+            <title>Line below</title>
+            <default></default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#F7F5FB</default>
+        </property>
+        <property id="accentColor" type="color">
+            <title>Heading colour</title>
+            <default>#5B2BD0</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="people">
+  <div class="title">{{title}}</div>
+  <div class="grid" data-people="{{people}}"></div>
+  {% if note %}<div class="note">{{note}}</div>{% endif %}
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.people { width: 1920px; height: 1080px; padding: 90px 120px; display: flex; flex-direction: column; gap: 50px; overflow: hidden; }
+.title { font-family: var(--display-font); font-weight: 700; font-size: calc(110px * var(--s)); line-height: 1; color: {{accentColor}}; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 50px; align-items: center; }
+.grid[data-count="5"], .grid[data-count="6"] { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.person { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; min-width: 0; }
+.face { width: calc(300px * var(--s)); height: calc(300px * var(--s)); border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 10px rgba(128,128,128,.18); }
+.grid[data-count="5"] .face, .grid[data-count="6"] .face { width: calc(210px * var(--s)); height: calc(210px * var(--s)); }
+.initials { display: flex; align-items: center; justify-content: center; background: {{accentColor}}; color: {{backgroundColor}}; font-family: var(--display-font); font-weight: 700; font-size: calc(110px * var(--s)); }
+.name { font-family: var(--display-font); font-weight: 700; font-size: calc(56px * var(--s)); line-height: 1.1; }
+.role { font-size: calc(40px * var(--s)); opacity: .75; }
+.note { font-size: calc(42px * var(--s)); opacity: .75; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .people { width: 1080px; height: 1920px; padding: 120px 80px; }
+.portrait .grid { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; row-gap: 80px; }
+.portrait .grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return fit;
+};
+var fit = easycmsStyle(properties, '.people', '.title');
+// One line per person, "Name | Role"; photo 1 goes with the first line, and
+// so on. Without a photo, their initials.
+var $grid = $(target).find('.grid');
+var raw = String(properties.people || $grid.attr('data-people') || '');
+$grid.empty();
+var lines = raw.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 6);
+lines.forEach(function (line, i) {
+  var parts = line.split('|');
+  var name = (parts[0] || '').trim();
+  var $card = $('<div class="person">');
+  var url = properties['photo' + (i + 1)];
+  if (url) $('<img class="face" alt="">').attr('src', url).appendTo($card);
+  else $('<div class="face initials">').text(name.split(/\s+/).filter(function (w) { return /^[A-Za-zÀ-ÿ]/.test(w); }).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase()).appendTo($card);
+  $('<div class="name">').text(name).appendTo($card);
+  $('<div class="role">').text(parts.slice(1).join('|').trim()).appendTo($card);
+  $grid.append($card);
+});
+$grid.attr('data-count', lines.length);
+fit();
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

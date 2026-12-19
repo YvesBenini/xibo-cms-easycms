@@ -1,0 +1,208 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Promotion: one offer, big headline, price badge and a photo.
+  A custom widget type for easyCMS V4, used by easyCMS Studio's "Promotion"
+  design and available in the Layout Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080 and scaled to its region.
+-->
+<module>
+    <id>easycms-promo</id>
+    <name>easyCMS Promotion</name>
+    <author>easyCMS</author>
+    <description>One offer with a big headline, a price badge and a photo</description>
+    <icon>fa fa-tag</icon>
+    <class></class>
+    <type>easycms-promo</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="eyebrow" type="text">
+            <title>Small line above</title>
+            <default>Every Tuesday</default>
+        </property>
+        <property id="headline" type="text">
+            <title>Headline</title>
+            <default>2 for 1 pizza</default>
+        </property>
+        <property id="subline" type="text">
+            <title>Line below</title>
+            <default>Ask at the counter</default>
+        </property>
+        <property id="price" type="text">
+            <title>Price badge</title>
+            <helpText>Leave empty for no badge.</helpText>
+            <default>€11</default>
+        </property>
+        <property id="photo" type="mediaSelector">
+            <title>Photo</title>
+            <helpText>An image from the Library, shown on the right.</helpText>
+        </property>
+        <property id="playlistSlot" type="checkbox">
+            <title>A playlist plays in the photo's place</title>
+            <helpText>Set by easyCMS Studio: the photo's half stays free for a playlist region above it, and the price badge moves beside the words.</helpText>
+            <default>0</default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#C4308F</default>
+        </property>
+        <property id="badgeColor" type="color">
+            <title>Badge colour</title>
+            <default>#F2C14E</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="promo{% if not photo and not playlistSlot %} no-photo{% endif %}{% if playlistSlot %} with-playlist{% endif %}{% if price %} has-badge{% endif %}">
+  <div class="copy">
+    {% if eyebrow %}<div class="eyebrow">{{eyebrow}}</div>{% endif %}
+    <div class="headline">{{headline}}</div>
+    {% if subline %}<div class="subline">{{subline}}</div>{% endif %}
+    {% if price and playlistSlot %}<span class="badge badge-inline">{{price}}</span>{% endif %}
+  </div>
+  <div class="visual">
+    {% if photo %}<img class="photo" alt="">{% endif %}
+    {% if price and not playlistSlot %}<span class="badge">{{price}}</span>{% endif %}
+  </div>
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.promo { width: 1920px; height: 1080px; display: grid; grid-template-columns: 1056px 864px; grid-template-rows: 1080px; }
+.copy { padding: 115px; display: flex; flex-direction: column; justify-content: center; gap: 31px; }
+.eyebrow { font-size: calc(46px * var(--s)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.headline { font-family: var(--display-font); font-weight: 700; font-size: calc(173px * var(--s)); line-height: .95; overflow-wrap: normal; }
+.subline { font-size: calc(50px * var(--s)); }
+.visual { position: relative; overflow: hidden; }
+.photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* No photo: the words fill the screen, the badge (if any) in the corner. */
+.no-photo { grid-template-columns: 1920px; }
+.no-photo .copy { padding: 115px 154px; }
+.no-photo.has-badge .copy { padding-right: 480px; }
+.no-photo .visual { position: absolute; inset: 0; pointer-events: none; }
+.no-photo .headline { font-size: calc(200px * var(--s)); }
+.badge { position: absolute; top: 77px; right: 77px; width: 288px; height: 288px; border-radius: 50%; background: {{badgeColor}}; color: #1A1033; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: calc(65px * var(--s)); line-height: 1; padding: 20px; }
+/* A playlist plays over the photo's half (its own region), so the badge sits under the words. */
+.badge.badge-inline { position: static; flex: none; align-self: flex-start; width: 220px; height: 220px; font-size: calc(54px * var(--s)); }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .promo { width: 1080px; height: 1920px; grid-template-columns: 1080px; grid-template-rows: 960px 960px; }
+.portrait .visual { order: -1; }
+.portrait .copy { padding: 90px 100px; justify-content: flex-start; }
+.portrait .headline { font-size: calc(150px * var(--s)); }
+.portrait .no-photo { grid-template-rows: 1920px; }
+.portrait .no-photo .copy { padding: 120px 100px; justify-content: center; }
+.portrait .no-photo.has-badge .copy { padding: 420px 100px 120px; }
+.portrait .no-photo .headline { font-size: calc(170px * var(--s)); }
+.portrait .badge { top: 60px; right: 60px; width: 260px; height: 260px; }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, '.copy', '.headline');
+// A mediaSelector arrives here as a ready-signed URL (in Twig it is only an id).
+if (properties.photo) $(target).find('.photo').attr('src', properties.photo);
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

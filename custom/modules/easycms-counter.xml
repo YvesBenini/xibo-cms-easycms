@@ -1,0 +1,254 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Counter: one big number that keeps itself current. Three modes:
+  countdown (days until a date), since (days since a date, for example
+  without an accident) and progress (an amount towards a goal, with a bar).
+  Used by easyCMS Studio's "Countdown", "Days since" and "Progress" designs
+  and available in the Layout Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080 and scaled to its region.
+-->
+<module>
+    <id>easycms-counter</id>
+    <name>easyCMS Counter</name>
+    <author>easyCMS</author>
+    <description>A big number: days until a date, days since a date, or progress towards a goal</description>
+    <icon>fa fa-hourglass-half</icon>
+    <class></class>
+    <type>easycms-counter</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>60</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="mode" type="dropdown" mode="single">
+            <title>Counts</title>
+            <default>countdown</default>
+            <options>
+                <option name="countdown">Days until a date</option>
+                <option name="since">Days since a date</option>
+                <option name="progress">Progress towards a goal</option>
+            </options>
+        </property>
+        <property id="title" type="text">
+            <title>Heading</title>
+            <default>Summer exams start in</default>
+        </property>
+        <property id="date" type="text">
+            <title>Date</title>
+            <helpText>Day, month and year, for example 1/6/2027 or 2027-06-01.</helpText>
+            <default>2027-06-01</default>
+        </property>
+        <property id="value" type="text">
+            <title>Amount so far</title>
+            <helpText>Progress only.</helpText>
+            <default>€18,400</default>
+        </property>
+        <property id="goal" type="text">
+            <title>Goal</title>
+            <helpText>Progress only.</helpText>
+            <default>€25,000</default>
+        </property>
+        <property id="ofLabel" type="text">
+            <title>Word before the goal</title>
+            <default>of</default>
+        </property>
+        <property id="line" type="text">
+            <title>Line below</title>
+            <default></default>
+        </property>
+        <property id="dayLabel" type="text">
+            <title>"day"</title>
+            <default>day</default>
+        </property>
+        <property id="daysLabel" type="text">
+            <title>"days"</title>
+            <default>days</default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="accentColor" type="color">
+            <title>Number colour</title>
+            <default>#F2C14E</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="counter mode-{{mode}}">
+  {% if title %}<div class="title">{{title}}</div>{% endif %}
+  {% if mode == "progress" %}
+  <div class="big">{{value}}</div>
+  <div class="of">{{ofLabel}} {{goal}} · <span class="pct"></span></div>
+  <div class="bar"><div class="fill"></div></div>
+  {% else %}
+  <div class="number"><span class="big"></span> <span class="unit"></span></div>
+  {% endif %}
+  {% if line %}<div class="line">{{line}}</div>{% endif %}
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.counter { width: 1920px; height: 1080px; padding: 100px 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; overflow: hidden; }
+.title { font-size: calc(72px * var(--s)); font-weight: 800; line-height: 1.1; }
+.number { display: flex; align-items: baseline; justify-content: center; gap: 40px; max-width: 100%; }
+.big { font-family: var(--display-font); font-weight: 700; font-size: calc(400px * var(--s)); line-height: .9; color: {{accentColor}}; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; }
+.unit { font-family: var(--display-font); font-weight: 700; font-size: calc(110px * var(--s)); }
+.mode-progress .big { font-size: calc(250px * var(--s)); }
+.of { font-size: calc(64px * var(--s)); font-weight: 700; opacity: .9; }
+.bar { width: 1400px; max-width: 100%; height: calc(64px * var(--s)); border-radius: 999px; background: rgba(128,128,128,.3); overflow: hidden; margin-top: 10px; }
+.fill { height: 100%; width: 0; border-radius: 999px; background: {{accentColor}}; }
+.line { font-size: calc(52px * var(--s)); opacity: .8; margin-top: 10px; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .counter { width: 1080px; height: 1920px; padding: 140px 90px; gap: 40px; }
+.portrait .number { flex-direction: column; align-items: center; gap: 10px; }
+.portrait .big { font-size: calc(380px * var(--s)); }
+.portrait .mode-progress .big { font-size: calc(200px * var(--s)); }
+.portrait .bar { width: 900px; }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return fit;
+};
+var fit = easycmsStyle(properties, '.counter', '.big');
+// Days are counted on the player's own calendar, so the number moves at
+// midnight by itself. Dates may be typed 2027-06-01 or 1/6/2027 (day first).
+var parseDate = function (s) {
+  s = String(s || '').trim();
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(s);
+  if (m) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
+  return null;
+};
+var dayNo = function (d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+// "€18,400" or "18.400" → 18400; "12,5" → 12.5
+var amount = function (s) {
+  var t = String(s || '').replace(/[^\d.,]/g, '');
+  var last = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+  if (last >= 0 && t.length - last - 1 !== 3) t = t.slice(0, last).replace(/[.,]/g, '') + '.' + t.slice(last + 1);
+  else t = t.replace(/[.,]/g, '');
+  return parseFloat(t);
+};
+var mode = properties.mode || 'countdown';
+var update = function () {
+  if (mode === 'progress') {
+    var v = amount(properties.value), g = amount(properties.goal);
+    var pct = g > 0 && isFinite(v) ? Math.max(0, Math.min(1, v / g)) : 0;
+    $(target).find('.fill').css('width', (pct * 100).toFixed(1) + '%');
+    $(target).find('.pct').text(Math.round(pct * 100) + '%');
+  } else {
+    var d = parseDate(properties.date);
+    var n = d ? dayNo(new Date()) - dayNo(d) : null;
+    if (n !== null && mode === 'countdown') n = -n;
+    n = n === null ? '?' : Math.max(0, n);
+    $(target).find('.big').text(n);
+    $(target).find('.unit').text(n === 1 ? properties.dayLabel || 'day' : properties.daysLabel || 'days');
+  }
+  fit();
+};
+update();
+setInterval(update, 60000);
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

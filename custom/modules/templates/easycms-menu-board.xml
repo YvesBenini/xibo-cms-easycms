@@ -1,0 +1,384 @@
+<!--
+  easyCMS Menu Board — a ready-made template for the "Menu Board: Products" widget.
+
+  Drop this file in the CMS "custom" volume at
+      custom/modules/templates/easycms-menu-board.xml
+  and it appears in the Layout Editor toolbox for every user, under
+  Menu Board: Products > TEMPLATES, next to the individual elements.
+  No CMS restart is needed; the file is read on the next page load.
+
+  Designed at 1920 × 1080 (Full HD landscape). The CMS scales it to
+  whatever size the widget is given on the canvas, so it also works as a
+  panel inside a bigger design. Prices land in one right-aligned column,
+  names carry the size, descriptions sit underneath, and unavailable
+  items (Availability off in Menu Boards) dim or show "Sold out".
+-->
+<templates>
+    <template>
+        <id>easycms_menu_board</id>
+        <type>static</type>
+        <dataType>product</dataType>
+        <title>easyCMS Menu Board</title>
+        <properties>
+            <property type="header">
+                <title>Header</title>
+            </property>
+            <property id="logo" type="mediaSelector">
+                <title>Logo</title>
+                <helpText>Your logo from the Library, shown top left. A PNG with a transparent background looks best.</helpText>
+            </property>
+            <property id="featureImage" type="mediaSelector">
+                <title>Feature photo</title>
+                <helpText>Optional. A dish or venue photo from the Library, shown as a panel on the right. Leave empty for a full-width list.</helpText>
+            </property>
+            <property id="venueName" type="text">
+                <title>Venue name</title>
+                <helpText>Shown top left when no logo is chosen. Leave empty if your logo already carries the name.</helpText>
+            </property>
+            <property id="heading" type="text">
+                <title>Heading</title>
+                <helpText>The board title, usually the category: Mains, Drinks, Breakfast.</helpText>
+                <default>Menu</default>
+            </property>
+            <property id="subheading" type="text">
+                <title>Subheading</title>
+                <helpText>A short line under the heading, for example "Served until 15:00".</helpText>
+            </property>
+            <property id="footerText" type="text">
+                <title>Footer line</title>
+                <helpText>Small print along the bottom. Leave empty to hide it.</helpText>
+                <default>Please ask our team about allergens. Prices include VAT.</default>
+            </property>
+
+            <property type="header">
+                <title>Items</title>
+            </property>
+            <property id="showDescription" type="checkbox">
+                <title>Show descriptions</title>
+                <default>1</default>
+            </property>
+            <property id="showPhotos" type="checkbox">
+                <title>Show product photos</title>
+                <helpText>Uses the Media chosen on each product. Products without one keep an empty space, so names stay lined up.</helpText>
+                <default>1</default>
+            </property>
+            <property id="showAllergens" type="checkbox">
+                <title>Show allergy information</title>
+                <default>0</default>
+            </property>
+            <property id="showCalories" type="checkbox">
+                <title>Show calories</title>
+                <default>0</default>
+            </property>
+            <property id="showOptions" type="checkbox">
+                <title>Show product options</title>
+                <helpText>Sizes or extras entered on the product's Product Options tab, with their prices.</helpText>
+                <default>1</default>
+            </property>
+            <property id="soldOutText" type="text">
+                <title>Sold out label</title>
+                <helpText>The tag shown on unavailable products when "Dim and say Sold out" is chosen below. Translate it here: Épuisé, Ausverkauft, Agotado.</helpText>
+                <default>Sold out</default>
+            </property>
+            <property id="allergensLabel" type="text">
+                <title>Allergens label</title>
+                <helpText>Shown before each product's allergy information.</helpText>
+                <default>Allergens:</default>
+            </property>
+            <property id="unavailableStyle" type="dropdown" mode="single">
+                <title>Unavailable products</title>
+                <helpText>Only applies when "Show Unavailable Products?" is ticked on the Configure tab. Otherwise they are left off the board.</helpText>
+                <default>dim</default>
+                <options>
+                    <option name="dim">Dim them</option>
+                    <option name="soldout">Dim and say Sold out</option>
+                    <option name="strike">Strike through the price</option>
+                </options>
+            </property>
+            <property id="columns" type="dropdown" mode="single">
+                <title>Columns</title>
+                <helpText>Automatic uses two columns once a page holds more than six items, unless a feature photo takes the right-hand side.</helpText>
+                <default>auto</default>
+                <options>
+                    <option name="auto">Automatic</option>
+                    <option name="1">One column</option>
+                    <option name="2">Two columns</option>
+                </options>
+            </property>
+            <property id="rowsPerPage" type="number">
+                <title>Items per page</title>
+                <helpText>Longer menus turn into pages that rotate. Eight rows read comfortably at four metres on a 55" screen.</helpText>
+                <default>8</default>
+            </property>
+            <property id="pageDuration" type="number">
+                <title>Seconds per page</title>
+                <helpText>How long each page stays before the next one fades in. Ignored when everything fits on one page.</helpText>
+                <default>12</default>
+            </property>
+
+            <property type="header">
+                <title>Prices</title>
+            </property>
+            <property id="currencySymbol" type="text">
+                <title>Currency symbol</title>
+                <default>€</default>
+            </property>
+            <property id="currencyPosition" type="dropdown" mode="single">
+                <title>Symbol position</title>
+                <default>after</default>
+                <options>
+                    <option name="after">After the amount (14.50 €)</option>
+                    <option name="before">Before the amount (€14.50)</option>
+                </options>
+            </property>
+            <property id="decimalSeparator" type="dropdown" mode="single">
+                <title>Decimal separator</title>
+                <default>.</default>
+                <options>
+                    <option name=".">Point (14.50)</option>
+                    <option name=",">Comma (14,50)</option>
+                </options>
+            </property>
+            <property id="showLeaders" type="checkbox">
+                <title>Dotted line between name and price</title>
+                <default>1</default>
+            </property>
+
+            <property type="header">
+                <title>Style</title>
+            </property>
+            <property id="fontFamily" type="fontSelector">
+                <title>Font</title>
+                <helpText>Leave empty for the default. Fonts are managed under Administration > Fonts.</helpText>
+            </property>
+            <property id="backgroundColor" type="color">
+                <title>Background colour</title>
+                <default>#1a0b2e</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Accent colour</title>
+                <helpText>The rule under the header, the eyebrow text and the Sold out tag.</helpText>
+                <default>#ff6a5c</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#ffffff</default>
+            </property>
+            <property id="mutedColor" type="color">
+                <title>Secondary text colour</title>
+                <helpText>Descriptions, allergens, calories and the footer.</helpText>
+                <default>#c9bfda</default>
+            </property>
+            <property id="priceColor" type="color">
+                <title>Price colour</title>
+                <default>#ffffff</default>
+            </property>
+            <property id="styleSheet" type="code" allowLibraryRefs="true" variant="css">
+                <title>Extra CSS</title>
+                <helpText>Optional overrides for anything above. Classes: .board, .brand, .heading, .item, .name, .price, .desc, .meta, .foot.</helpText>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <hbs><![CDATA[
+<div class="item{{#unless availability}} is-unavailable{{/unless}}">
+  <div class="photo">{{#if image}}<img src="{{image}}" alt="">{{/if}}</div>
+  <div class="text">
+    <div class="line">
+      <span class="name">{{name}}</span>
+      <span class="leaders"></span>
+      <span class="price" data-price="{{price}}">{{price}}</span>
+    </div>
+    {{#if description}}<div class="desc">{{description}}</div>{{/if}}
+    {{#if productOptions}}<div class="options">{{#each productOptions}}<span class="opt"><span class="opt-name">{{name}}{{option}}</span> <span class="opt-price price" data-price="{{value}}">{{value}}</span></span>{{/each}}</div>{{/if}}
+    <div class="meta">
+      {{#if allergyInfo}}<span class="allergens"><span class="label"></span>{{allergyInfo}}</span>{{/if}}
+      {{#if calories}}<span class="kcal">{{calories}} kcal</span>{{/if}}
+    </div>
+  </div>
+  <span class="soldout">Sold out</span>
+</div>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="board">
+  <div class="head">
+    <div class="brand">
+      {% if logo %}<img class="logo" alt="">{% elseif venueName %}<div class="venue">{{venueName}}</div>{% endif %}
+    </div>
+    <div class="title">
+      {% if subheading %}<div class="sub">{{subheading}}</div>{% endif %}
+      {% if heading %}<div class="heading">{{heading}}</div>{% endif %}
+    </div>
+  </div>
+  <div class="body">
+    <div class="pages"></div>
+    {% if featureImage %}<div class="feature"><img alt=""></div>{% endif %}
+  </div>
+  {% if footerText %}<div class="foot">{{footerText}}</div>{% endif %}
+</div>
+            ]]></twig>
+            <style><![CDATA[
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  background: {{backgroundColor}};
+  color: {{textColor}};
+  {% if fontFamily %}font-family: {{fontFamily}}, "Helvetica Neue", Arial, sans-serif;{% else %}font-family: "Helvetica Neue", Arial, sans-serif;{% endif %}
+  -webkit-font-smoothing: antialiased;
+}
+.board {
+  position: relative; width: 1920px; height: 1080px; padding: 64px 88px 56px;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(1200px 700px at 100% 0%, rgba(255,255,255,0.08), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(0,0,0,0.25), transparent 60%);
+}
+.board::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+  background: {{accentColor}};
+}
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 28px; border-bottom: 3px solid {{accentColor}}; }
+.brand { display: flex; align-items: center; gap: 28px; min-height: 120px; }
+.logo { max-height: 120px; max-width: 360px; object-fit: contain; }
+.venue { font-size: 40px; font-weight: 700; letter-spacing: 0.02em; }
+.title { text-align: right; }
+.sub { font-size: 26px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: {{accentColor}}; margin-bottom: 8px; }
+.heading { font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+
+#content { display: none; }
+.body { flex: 1; min-height: 0; display: flex; gap: 72px; }
+.pages { flex: 1; position: relative; min-height: 0; }
+.feature { flex: 0 0 600px; margin-top: 40px; margin-bottom: 8px; border-radius: 28px; overflow: hidden; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,0.35); }
+.feature img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.feature::after { content: ""; position: absolute; inset: 0; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.25)); }
+.page { position: absolute; inset: 0; padding-top: 28px; overflow: hidden; display: grid; grid-template-columns: 1fr; column-gap: 96px; align-content: start; opacity: 0; transition: opacity 0.6s ease; }
+.page.is-active { opacity: 1; }
+.page.two-col { grid-template-columns: 1fr 1fr; }
+
+.item { position: relative; display: flex; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.10); }
+.item:last-child { border-bottom: 0; }
+.photo { display: none; }
+.has-photos .photo { display: block; flex: 0 0 auto; width: 112px; height: 112px; margin-right: 28px; border-radius: 18px; overflow: hidden; }
+.has-photos .photo:empty { visibility: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.text { flex: 1; min-width: 0; }
+.line { display: flex; align-items: baseline; gap: 18px; }
+.name { font-size: 46px; font-weight: 700; line-height: 1.15; }
+.leaders { flex: 1; border-bottom: 3px dotted rgba(255,255,255,0.28); transform: translateY(-12px); }
+.no-leaders .leaders { border-bottom: 0; }
+.price { font-size: 46px; font-weight: 800; color: {{priceColor}}; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desc { font-size: 28px; line-height: 1.3; color: {{mutedColor}}; margin-top: 6px; max-width: 1400px; }
+.options { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 8px; font-size: 26px; color: {{mutedColor}}; }
+.options .opt-price { font-size: 26px; font-weight: 700; color: {{textColor}}; }
+.meta { display: flex; gap: 22px; margin-top: 8px; font-size: 22px; letter-spacing: 0.04em; color: {{mutedColor}}; }
+.meta:empty { display: none; }
+.allergens .label { opacity: 0.7; margin-right: 8px; }
+.soldout { display: none; position: absolute; right: 0; top: 30px; padding: 6px 16px; border-radius: 999px; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: {{accentColor}}; color: #fff; }
+
+.is-unavailable .photo, .is-unavailable .text { opacity: 0.38; }
+.style-soldout .is-unavailable .soldout { display: inline-block; }
+.style-soldout .is-unavailable .price { visibility: hidden; }
+.style-strike .is-unavailable .photo, .style-strike .is-unavailable .text { opacity: 0.7; }
+.style-strike .is-unavailable .price { text-decoration: line-through; text-decoration-color: {{accentColor}}; text-decoration-thickness: 4px; }
+
+.hide-desc .desc, .hide-allergens .allergens, .hide-kcal .kcal, .hide-options .options { display: none; }
+
+.foot { padding-top: 26px; font-size: 22px; color: {{mutedColor}}; letter-spacing: 0.02em; }
+{{styleSheet|raw}}
+            ]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+// id: widget id, target: element to render, items: data items, properties: template + widget properties
+var $board = $(target).find('.board');
+var p = properties;
+
+// The logo arrives as a ready-to-use URL for the chosen Library image.
+if (p.logo) {
+  $board.find('.logo').attr('src', p.logo);
+}
+if (p.featureImage) {
+  $board.find('.feature img').attr('src', p.featureImage);
+}
+
+// Labels the venue can translate.
+$(target).find('.soldout').text(p.soldOutText || 'Sold out');
+$(target).find('.allergens .label').text(p.allergensLabel || 'Allergens:');
+
+// Format prices the way the venue writes them.
+var formatPrice = function (raw) {
+  var n = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(n)) return raw;
+  var s = n.toFixed(2);
+  if (p.decimalSeparator === ',') s = s.replace('.', ',');
+  var sym = p.currencySymbol || '';
+  if (!sym) return s;
+  return p.currencyPosition === 'before' ? sym + s : s + ' ' + sym;
+};
+// easyCMS Studio keeps its own settings in options named "~…" (menus.js): never show them.
+$(target).find('.opt').each(function () { if (($(this).find('.opt-name').text() || '').charAt(0) === '~') $(this).remove(); });
+$(target).find('.options').each(function () { if (!$(this).children().length) $(this).remove(); });
+$(target).find('.price').each(function () {
+  $(this).text(formatPrice($(this).attr('data-price')));
+});
+
+// Which pieces of each item are shown.
+var flag = function (v) { return v === 1 || v === '1' || v === true; };
+$board.toggleClass('has-photos', flag(p.showPhotos));
+$board.toggleClass('hide-desc', !flag(p.showDescription));
+$board.toggleClass('hide-allergens', !flag(p.showAllergens));
+$board.toggleClass('hide-kcal', !flag(p.showCalories));
+$board.toggleClass('hide-options', !flag(p.showOptions));
+$board.toggleClass('no-leaders', !flag(p.showLeaders));
+$board.addClass('style-' + (p.unavailableStyle || 'dim'));
+
+// Split the rendered items into pages. A page takes items until it is full,
+// by height, or reaches "Items per page", whichever comes first, so long
+// descriptions or option lines never run into the footer.
+// The editor can run this more than once on the same items (on resize, for
+// example), so pick them up from the pages built last time if they are there.
+var $pages = $(target).find('.pages');
+var $items = $(target).find('#content > .item');
+if ($items.length === 0) $items = $pages.find('.item');
+$items = $items.detach();
+$pages.empty();
+var perPage = parseInt(p.rowsPerPage, 10) || 8;
+var twoCol = p.columns === '2' || (p.columns !== '1' && $items.length > 6 && !p.featureImage);
+var maxH = $pages[0].clientHeight;
+var newPage = function () {
+  var $pg = $('<div class="page">');
+  if (twoCol) $pg.addClass('two-col');
+  $pages.append($pg);
+  return $pg;
+};
+var $page = newPage();
+$items.each(function () {
+  var $item = $(this);
+  $page.append($item);
+  var count = $page.children().length;
+  var tooTall = maxH > 100 && $page[0].scrollHeight > maxH + 2;
+  if (count > 1 && (count > perPage || tooTall)) {
+    $item.detach();
+    $page = newPage();
+    $page.append($item);
+  }
+});
+$pages.children().first().addClass('is-active');
+
+// Rotate pages when the menu does not fit on one.
+var pageCount = $pages.children().length;
+if (pageCount > 1) {
+  var duration = (parseInt(p.pageDuration, 10) || 12) * 1000;
+  var current = 0;
+  if (window.easycmsMenuTimer) clearInterval(window.easycmsMenuTimer);
+  window.easycmsMenuTimer = setInterval(function () {
+    current = (current + 1) % pageCount;
+    $pages.children().removeClass('is-active').eq(current).addClass('is-active');
+  }, duration);
+}
+
+// Scale the 1920x1080 design to the size of the widget on the layout.
+$(target).xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+    </template>
+</templates>

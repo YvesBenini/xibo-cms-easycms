@@ -1,0 +1,184 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Opening hours: the week at a glance. One line per row, written
+  "Days | Hours" (for example "Monday to Friday | 9:00 – 18:00").
+  Used by easyCMS Studio's "Opening hours" design.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080 and scaled to its region.
+-->
+<module>
+    <id>easycms-hours</id>
+    <name>easyCMS Opening hours</name>
+    <author>easyCMS</author>
+    <description>Your opening hours, one line per day or group of days</description>
+    <icon>fa fa-clock-o</icon>
+    <class></class>
+    <type>easycms-hours</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="title" type="text">
+            <title>Heading</title>
+            <default>Opening hours</default>
+        </property>
+        <property id="rows" type="textArea">
+            <title>Hours</title>
+            <helpText>One line each, the days and the hours separated by a | sign.</helpText>
+            <default>Monday to Friday | 9:00 – 18:00
+Saturday | 10:00 – 17:00
+Sunday | Closed</default>
+        </property>
+        <property id="note" type="text">
+            <title>Line below</title>
+            <helpText>Optional, for example holiday hours.</helpText>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#F7F5FB</default>
+        </property>
+        <property id="titleColor" type="color">
+            <title>Heading colour</title>
+            <default>#5B2BD0</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="hours">
+  <div class="title">{{title}}</div>
+  <div class="rows" data-rows="{{rows}}"></div>
+  {% if note %}<div class="note">{{note}}</div>{% endif %}
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.hours { width: 1920px; height: 1080px; padding: 96px 154px; display: flex; flex-direction: column; gap: 31px; }
+.title { font-family: var(--display-font); font-weight: 700; font-size: calc(115px * var(--s)); line-height: 1; color: {{titleColor}}; margin-bottom: 12px; }
+.rows { display: flex; flex-direction: column; gap: 31px; }
+.row { display: flex; justify-content: space-between; gap: 40px; font-size: calc(63px * var(--s)); border-bottom: 5px solid rgba(26,16,51,.12); padding-bottom: 19px; }
+.day { font-weight: 700; }
+.note { margin-top: auto; font-size: calc(42px * var(--s)); opacity: .75; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .hours { width: 1080px; height: 1920px; padding: 120px 90px; }
+.portrait .title { font-size: calc(110px * var(--s)); }
+.portrait .row { flex-direction: column; gap: 6px; font-size: calc(58px * var(--s)); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// Rows are built here rather than in Twig so a line without "|" still shows.
+var $rows = $(target).find('.rows');
+var raw = String(properties.rows || $rows.attr('data-rows') || '');
+$rows.empty();
+raw.split(/\r?\n/).forEach(function (line) {
+  if (!line.trim()) return;
+  var parts = line.split('|');
+  var $row = $('<div class="row">');
+  $('<span class="day">').text(parts[0].trim()).appendTo($row);
+  $('<span class="time">').text((parts.slice(1).join('|') || '').trim()).appendTo($row);
+  $rows.append($row);
+});
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, '.hours', '.title');
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

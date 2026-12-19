@@ -1,0 +1,351 @@
+<!--
+  easyCMS Studio weather: two templates for the core Weather widget
+  (core-forecastio), matching the designs in easyCMS Studio.
+
+    easycms_studio_weather        The Weather design: the town, today's sky
+                                  and temperature, and the next few days.
+    easycms_studio_weather_badge  A small icon and temperature, on its own
+                                  transparent layer in a corner of another
+                                  design (Studio's "Show the weather").
+
+  Both use the display's own location (useDisplayLocation = 1), which
+  Studio sets through the website (functions/display-claim.js
+  /api/displays/location), so one design plays the right weather on every
+  screen. The data comes from the OpenWeatherMap connector.
+
+  Each forecast day is written by the hbs stencil as a data-only element
+  in #content; onTemplateRender draws the board from those. Icons are
+  drawn here (inline SVG), from the item's wicon class (weather-icons
+  names, see OpenWeatherMapConnector::iconMap).
+
+  Deploy next to easycms-studio-menus.xml in custom/modules/templates/ (see
+  xibo/README.md). Designed at 1920 × 1080, or 1080 × 1920 portrait.
+-->
+<templates>
+    <template>
+        <id>easycms_studio_weather</id>
+        <type>static</type>
+        <dataType>forecast</dataType>
+        <title>easyCMS Studio: Weather</title>
+        <properties>
+            <property id="mediaRefs" type="text" allowLibraryRefs="true">
+                <title>Linked media</title>
+                <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them.</helpText>
+                <default></default>
+            </property>
+            <property id="title" type="text">
+                <title>Heading</title>
+                <default>Today's weather</default>
+            </property>
+            <property id="days" type="number">
+                <title>Days ahead</title>
+                <default>4</default>
+            </property>
+            <property id="showTown" type="checkbox">
+                <title>Show the town</title>
+                <default>1</default>
+            </property>
+            <property id="weatherPhotos" type="checkbox">
+                <title>Photo of the weather behind</title>
+                <helpText>A photo that matches the sky right now (sun, clouds, rain...), tinted with the background colour. A background photo of your own replaces it.</helpText>
+                <default>1</default>
+            </property>
+            <property id="displayFont" type="dropdown" mode="single">
+                <title>Heading font</title>
+                <default>quicksand</default>
+                <options>
+                    <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                    <option name="nunito">Nunito Sans (clean)</option>
+                    <option name="playfair">Playfair Display (elegant serif)</option>
+                    <option name="oswald">Oswald (bold, condensed)</option>
+                    <option name="caveat">Caveat (handwritten)</option>
+                </options>
+            </property>
+            <property id="textScale" type="number">
+                <title>Text size (%)</title>
+                <default>100</default>
+            </property>
+            <property id="backgroundColor" type="color">
+                <title>Background colour</title>
+                <default>#1E4B8F</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Accent colour</title>
+                <default>#FFD166</default>
+            </property>
+            <property id="backgroundImage" type="mediaSelector">
+                <title>Background photo</title>
+            </property>
+            <property id="overlay" type="number">
+                <title>Tint over the photo (%)</title>
+                <default>60</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <hbs><![CDATA[
+<i class="fc" data-time="{{time}}" data-wicon="{{wicon}}" data-icon="{{icon}}" data-t="{{temperatureRound}}" data-hi="{{temperatureMaxRound}}" data-lo="{{temperatureMinRound}}" data-unit="{{temperatureUnit}}" data-summary="{{summary}}" data-town="{{location}}"></i>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="wx">
+  <div class="wx-head">
+    <div class="wx-title">{{title}}</div>
+    <div class="wx-town"></div>
+  </div>
+  <div class="wx-now">
+    <div class="wx-icon"></div>
+    <div class="wx-temp"></div>
+    <div class="wx-side">
+      <div class="wx-summary"></div>
+      <div class="wx-range"></div>
+    </div>
+  </div>
+  <div class="wx-days"></div>
+  <div class="wx-credit">Weather data: OpenWeather</div>
+</div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.wx { width: 1920px; height: 1080px; padding: 90px 120px 56px; display: flex; flex-direction: column; }
+.wx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; }
+.wx-title { font-family: var(--display-font); font-weight: 700; font-size: calc(92px * var(--s)); line-height: 1.05; white-space: nowrap; overflow: hidden; }
+.wx-town { font-size: calc(46px * var(--s)); font-weight: 700; color: {{accentColor}}; white-space: nowrap; }
+.wx-now { flex: 1; display: flex; align-items: center; gap: 56px; min-height: 0; }
+.wx-icon { width: 330px; height: 330px; flex: none; }
+.wx-icon svg, .wx-day-icon svg, .wb-icon svg { width: 100%; height: 100%; display: block; }
+.wx-temp { font-family: var(--display-font); font-weight: 700; font-size: calc(250px * var(--s)); line-height: 1; letter-spacing: -0.02em; }
+.wx-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.wx-summary { font-size: calc(60px * var(--s)); font-weight: 700; line-height: 1.1; }
+.wx-summary:first-letter { text-transform: uppercase; }
+.wx-range { font-size: calc(42px * var(--s)); opacity: .8; }
+.wx-days { display: flex; gap: 28px; }
+.wx-day { flex: 1; background: rgba(255,255,255,.12); border-radius: 28px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wx-day-name { font-size: calc(42px * var(--s)); font-weight: 800; }
+.wx-day-icon { width: 150px; height: 150px; }
+.wx-day-temp { font-size: calc(44px * var(--s)); font-variant-numeric: tabular-nums; }
+.wx-day-temp b { font-weight: 800; }
+.wx-day-temp span { opacity: .65; margin-left: 14px; }
+.wx-credit { margin-top: 18px; font-size: 20px; opacity: .45; text-align: right; }
+.wx-empty .wx-now, .wx-empty .wx-days { visibility: hidden; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .wx { width: 1080px; height: 1920px; padding: 120px 72px 64px; }
+.portrait .wx-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+.portrait .wx-now { flex-direction: column; justify-content: center; text-align: center; gap: 30px; }
+.portrait .wx-side { align-items: center; }
+.portrait .wx-days { flex-direction: column; gap: 18px; }
+.portrait .wx-day { flex-direction: row; justify-content: space-between; padding: 18px 34px; }
+.portrait .wx-day-icon { width: 90px; height: 90px; }
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+/* The weather photo (scripts/generate-weather-backgrounds.mjs), by the sky right now. */
+.wx-photo { position: fixed; inset: 0; background-size: cover; background-position: center bottom; z-index: -2; }
+.wx-photo-clear { background-image: url("[[assetId=easycms-wx-clear]]"); }
+.wx-photo-night { background-image: url("[[assetId=easycms-wx-night]]"); }
+.wx-photo-clouds { background-image: url("[[assetId=easycms-wx-clouds]]"); }
+.wx-photo-partly { background-image: url("[[assetId=easycms-wx-partly]]"); }
+.wx-photo-rain { background-image: url("[[assetId=easycms-wx-rain]]"); }
+.wx-photo-storm { background-image: url("[[assetId=easycms-wx-storm]]"); }
+.wx-photo-snow { background-image: url("[[assetId=easycms-wx-snow]]"); }
+.wx-photo-fog { background-image: url("[[assetId=easycms-wx-fog]]"); }
+.wx-shade { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.1) 40%, rgba(0,0,0,.45) 100%), {{backgroundColor}}; opacity: .55; }
+.has-photo .wx-day { background: rgba(0,0,0,.28); backdrop-filter: blur(6px); }
+.has-photo .wx-title, .has-photo .wx-temp, .has-photo .wx-summary { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+            ]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+var p = properties;
+var $t = $(target);
+if (p.backgroundImage) {
+  var tint = parseFloat(p.overlay);
+  tint = isNaN(tint) ? 60 : Math.min(95, Math.max(0, tint));
+  $('<div class="easycms-tint">').css('opacity', tint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + p.backgroundImage + '")').prependTo('body');
+}
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+document.body.setAttribute('data-font', p.displayFont || 'quicksand');
+document.body.style.setProperty('--s', (parseFloat(p.textScale) || 100) / 100);
+
+// Icons, by the weather-icons name the connector gives (wi-day-sunny, wi-rain, ...).
+var easycmsWeatherIcon = function (name, accent) {
+  var n = String(name || '');
+  var sun = '<circle cx="32" cy="32" r="12" fill="' + accent + '"/><g stroke="' + accent + '" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>';
+  var moon = '<path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="' + accent + '"/>';
+  var cloud = function (dx, dy, op) { return '<path transform="translate(' + dx + ' ' + dy + ')" d="M18 48h30a11 11 0 0 0 0-22 15 15 0 0 0-28-3 12 12 0 0 0-2 25z" fill="currentColor" opacity="' + op + '"/>'; };
+  var drops = '<g stroke="#7CC4FF" stroke-width="4" stroke-linecap="round"><path d="M22 52l-3 8M33 52l-3 8M44 52l-3 8"/></g>';
+  var flakes = '<g fill="currentColor"><circle cx="22" cy="56" r="3"/><circle cx="33" cy="60" r="3"/><circle cx="44" cy="56" r="3"/></g>';
+  var bolt = '<path d="M34 44l-8 12h7l-4 10 12-15h-7l4-7z" fill="' + accent + '"/>';
+  var fog = '<g stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M10 50h44M16 58h34"/></g>';
+  var body;
+  if (/thunder|lightning/.test(n)) body = cloud(0, -6, 1) + bolt;
+  else if (/snow|sleet|hail/.test(n)) body = cloud(0, -6, 1) + flakes;
+  else if (/rain|shower|sprinkle|drizzle/.test(n)) body = cloud(0, -6, 1) + drops;
+  else if (/fog|haze|smoke|dust/.test(n)) body = cloud(0, -10, .9) + fog;
+  else if (/night.*(cloud|partly)/.test(n)) body = '<g transform="translate(-8 -8) scale(.8)">' + moon + '</g>' + cloud(6, 4, 1);
+  else if (/day.*(cloud|partly)|sunny-overcast/.test(n)) body = '<g transform="translate(-8 -8) scale(.8)">' + sun + '</g>' + cloud(6, 4, 1);
+  else if (/cloud|overcast/.test(n)) body = cloud(-6, -4, .6) + cloud(4, 4, 1);
+  else if (/night|moon/.test(n)) body = moon;
+  else body = sun;
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + body + '</svg>';
+};
+var accent = /^#[0-9a-f]{3,8}$/i.test(String(properties.accentColor || '')) ? properties.accentColor : '#FFD166';
+var lang = String(p.lang || 'en').replace('_', '-');
+try { moment.locale(lang); } catch (e) {}
+var when = function (v) { return /^\d+$/.test(String(v)) ? moment.unix(Number(v)) : moment(v); };
+var deg = function (v) { return v === '' || v === undefined || v === null || isNaN(Number(v)) ? '–' : Math.round(Number(v)) + '°'; };
+var items = $t.find('#content .fc').map(function () { return $(this).data(); }).get();
+if (!items.length) {
+  $t.find('.wx').addClass('wx-empty');
+  $t.find('.wx-town').text('');
+} else {
+  var now = items[0];
+  if (p.showTown == 1 || p.showTown === true || p.showTown === undefined) $t.find('.wx-town').text(now.town || '');
+  $t.find('.wx-icon').html(easycmsWeatherIcon(now.wicon || now.icon, accent));
+  $t.find('.wx-temp').text(deg(now.t));
+  $t.find('.wx-summary').text(now.summary || '');
+  // items[0] is now; items[1] is today's forecast, with its high and low.
+  var today = items[1] || now;
+  $t.find('.wx-range').text(deg(today.hi) + ' / ' + deg(today.lo));
+  var days = Math.max(0, Math.min(7, parseInt(p.days, 10) || 0));
+  var $days = $t.find('.wx-days').empty();
+  // The connector's first daily item is today; the days ahead follow.
+  items.slice(2, 2 + days).forEach(function (d) {
+    $days.append(
+      $('<div class="wx-day">').append(
+        $('<div class="wx-day-name">').text(when(d.time).format('ddd')),
+        $('<div class="wx-day-icon">').html(easycmsWeatherIcon(d.wicon || d.icon, accent)),
+        $('<div class="wx-day-temp">').append($('<b>').text(deg(d.hi)), $('<span>').text(deg(d.lo)))
+      )
+    );
+  });
+  if (!days) $days.hide();
+  // The weather photo: the sky right now.
+  var easycmsFlag = function (v) { return v === undefined || v === null || v === '' || v === 1 || v === '1' || v === true; };
+  if (!p.backgroundImage && easycmsFlag(p.weatherPhotos)) {
+    var sky = String(now.wicon || now.icon || '');
+    var photo = /thunder|lightning/.test(sky) ? 'storm'
+      : /snow|sleet|hail/.test(sky) ? 'snow'
+      : /rain|shower|sprinkle|drizzle/.test(sky) ? 'rain'
+      : /fog|haze|smoke|dust/.test(sky) ? 'fog'
+      : /night/.test(sky) ? 'night'
+      : /day.*(cloud|partly)|sunny-overcast/.test(sky) ? 'partly'
+      : /cloud|overcast/.test(sky) ? 'clouds'
+      : 'clear';
+    $('body').addClass('has-photo');
+    $('<div class="wx-shade">').prependTo('body');
+    $('<div class="wx-photo wx-photo-' + photo + '">').prependTo('body');
+  }
+}
+// Shrink the heading to fit its line.
+var title = $t.find('.wx-title')[0];
+if (title) { var fs = parseFloat(getComputedStyle(title).fontSize), g = 0; while (title.scrollWidth > title.clientWidth + 2 && fs > 20 && g++ < 60) { fs *= 0.94; title.style.fontSize = fs + 'px'; } }
+if (document.documentElement.classList.contains('portrait')) { properties.widgetDesignWidth = 1080; properties.widgetDesignHeight = 1920; }
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+            <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+            <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+            <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+            <asset id="easycms-wx-clear" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-clear.jpg"></asset>
+            <asset id="easycms-wx-night" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-night.jpg"></asset>
+            <asset id="easycms-wx-clouds" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-clouds.jpg"></asset>
+            <asset id="easycms-wx-partly" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-partly.jpg"></asset>
+            <asset id="easycms-wx-rain" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-rain.jpg"></asset>
+            <asset id="easycms-wx-storm" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-storm.jpg"></asset>
+            <asset id="easycms-wx-snow" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-snow.jpg"></asset>
+            <asset id="easycms-wx-fog" type="path" mimeType="image/jpeg" autoInclude="false" path="/custom/modules/assets/easycms-wx-fog.jpg"></asset>
+        </assets>
+    </template>
+    <template>
+        <id>easycms_studio_weather_badge</id>
+        <type>static</type>
+        <dataType>forecast</dataType>
+        <title>easyCMS Studio: Weather badge</title>
+        <properties>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="pillColor" type="color">
+                <title>Badge colour</title>
+                <default>#1A1033</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Sun colour</title>
+                <default>#FFD166</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">420</width>
+            <height id="height">140</height>
+            <hbs><![CDATA[
+<i class="fc" data-wicon="{{wicon}}" data-icon="{{icon}}" data-t="{{temperatureRound}}"></i>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="wb"><span class="wb-icon"></span><span class="wb-temp"></span></div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 420px; height: 140px; overflow: hidden; background: transparent; }
+#content { display: none; }
+.wb { position: absolute; top: 10px; right: 10px; height: 120px; padding: 0 34px 0 22px; border-radius: 60px; background: {{pillColor}}; color: {{textColor}}; display: flex; align-items: center; gap: 14px; font-family: "easyCMS Quicksand", sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.wb.is-empty { display: none; }
+.wb-icon { width: 92px; height: 92px; }
+.wb-icon svg { width: 100%; height: 100%; display: block; }
+.wb-temp { font-size: 70px; font-weight: 700; line-height: 1; }
+            ]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+var $t = $(target);
+var accent = /^#[0-9a-f]{3,8}$/i.test(String(properties.accentColor || '')) ? properties.accentColor : '#FFD166';
+var icon = function (name) {
+  var n = String(name || '');
+  var sun = '<circle cx="32" cy="32" r="12" fill="' + accent + '"/><g stroke="' + accent + '" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>';
+  var moon = '<path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="' + accent + '"/>';
+  var cloud = function (dx, dy, op) { return '<path transform="translate(' + dx + ' ' + dy + ')" d="M18 48h30a11 11 0 0 0 0-22 15 15 0 0 0-28-3 12 12 0 0 0-2 25z" fill="currentColor" opacity="' + op + '"/>'; };
+  var body;
+  if (/thunder|lightning/.test(n)) body = cloud(0, -6, 1) + '<path d="M34 44l-8 12h7l-4 10 12-15h-7l4-7z" fill="' + accent + '"/>';
+  else if (/snow|sleet|hail/.test(n)) body = cloud(0, -6, 1) + '<g fill="currentColor"><circle cx="22" cy="56" r="3"/><circle cx="33" cy="60" r="3"/><circle cx="44" cy="56" r="3"/></g>';
+  else if (/rain|shower|sprinkle|drizzle/.test(n)) body = cloud(0, -6, 1) + '<g stroke="#7CC4FF" stroke-width="4" stroke-linecap="round"><path d="M22 52l-3 8M33 52l-3 8M44 52l-3 8"/></g>';
+  else if (/fog|haze|smoke|dust/.test(n)) body = cloud(0, -10, .9) + '<g stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M10 50h44M16 58h34"/></g>';
+  else if (/night.*(cloud|partly)/.test(n)) body = '<g transform="translate(-8 -8) scale(.8)">' + moon + '</g>' + cloud(6, 4, 1);
+  else if (/day.*(cloud|partly)|sunny-overcast/.test(n)) body = '<g transform="translate(-8 -8) scale(.8)">' + sun + '</g>' + cloud(6, 4, 1);
+  else if (/cloud|overcast/.test(n)) body = cloud(-6, -4, .6) + cloud(4, 4, 1);
+  else if (/night|moon/.test(n)) body = moon;
+  else body = sun;
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">' + body + '</svg>';
+};
+var now = $t.find('#content .fc').first().data();
+if (!now) $t.find('.wb').addClass('is-empty');
+else {
+  $t.find('.wb-icon').html(icon(now.wicon || now.icon));
+  $t.find('.wb-temp').text(isNaN(Number(now.t)) || now.t === '' ? '' : Math.round(Number(now.t)) + '°');
+}
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        </assets>
+    </template>
+</templates>

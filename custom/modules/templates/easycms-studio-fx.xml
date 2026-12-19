@@ -1,0 +1,568 @@
+<!--
+  easyCMS Studio currency board: an exchange office's buy and sell rates, for
+  the "DataSet" widget. Studio's designs Window wall, Counter grid and
+  Reception rates use it (xibo/studio/fx.js, designs.js).
+
+    easycms_studio_fx_board   rows of flag, currency, We buy, We sell; header
+                              with logo, title, date and time; legal footer;
+                              pages through when the rows do not fit
+
+  The rows come from the office's rates table (a DataSet with code
+  "easycms-fx", columns Code, Position, Unit, Decimals, Mode, BuyMargin,
+  SellMargin, Buy, Sell, Reference, RateDate), delivered and cached by the CMS
+  like any DataSet, so a screen keeps its last rates offline. Drawn at the
+  layout's own size (designWidth × designHeight). Flags: flag-icons (MIT),
+  shipped as assets in custom/modules/assets/flags/.
+-->
+<templates>
+    <template>
+        <id>easycms_studio_fx_board</id>
+        <type>static</type>
+        <dataType>dataset</dataType>
+        <title>easyCMS Studio: Currency board</title>
+        <showIn>none</showIn>
+        <properties>
+            <property id="mediaRefs" type="text" allowLibraryRefs="true">
+                <title>Linked media</title>
+                <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+                <default></default>
+            </property>
+            <property id="variant" type="dropdown" mode="single">
+                <title>Arrangement</title>
+                <default>window</default>
+                <options>
+                    <option name="window">Window wall</option>
+                    <option name="counter">Counter grid</option>
+                    <option name="reception">Reception rates</option>
+                    <option name="spotlight">Spotlight: one currency at a time</option>
+                    <option name="ticker">Ticker: one scrolling line</option>
+                </options>
+            </property>
+            <property id="designWidth" type="number"><title>Width (px)</title><default>1920</default></property>
+            <property id="designHeight" type="number"><title>Height (px)</title><default>1080</default></property>
+            <property id="lang" type="text"><title>Language of the labels</title><default>en</default></property>
+            <property id="lang2" type="text"><title>Second language (takes turns with the first)</title><default></default></property>
+            <property id="tickerSpeed" type="number"><title>Ticker speed (px per second)</title><default>90</default></property>
+            <property id="base" type="text"><title>Home currency</title><default>EUR</default></property>
+            <property id="quote" type="dropdown" mode="single">
+                <title>Rates read as</title>
+                <default>base</default>
+                <options>
+                    <option name="base">Price of the foreign currency (1 USD = 0.89 EUR)</option>
+                    <option name="foreign">Foreign units per home unit (1 EUR = 1.12 USD)</option>
+                </options>
+            </property>
+            <property id="title" type="text"><title>Title</title><default>Exchange rates</default></property>
+            <property id="logo" type="mediaSelector"><title>Logo</title></property>
+            <property id="footer" type="text"><title>Footer line</title><default></default></property>
+            <property id="commission" type="text"><title>Commission line</title><helpText>Printed as large as the rates, under them (France asks for rates and commissions in characters of the same size). On the ticker it scrolls with the rates; on Spotlight it sits under the rates in smaller type.</helpText><default></default></property>
+            <property id="codes" type="text"><title>Currencies on this screen</title><helpText>ISO codes separated by commas; empty shows every currency of the rates table.</helpText><default></default></property>
+            <property id="showNames" type="checkbox"><title>Currency names</title><default>1</default></property>
+            <property id="showClock" type="checkbox"><title>Date and time</title><default>1</default></property>
+            <property id="clock" type="text"><title>Clock: 12 or 24</title><helpText>Set by easyCMS Studio from Settings: 12 for 2:30 PM, 24 for 14:30, empty for this design's own way</helpText><default></default></property>
+            <property id="showDate" type="checkbox"><title>Rates date</title><default>1</default></property>
+            <property id="pageDuration" type="number"><title>Seconds per page</title><default>12</default></property>
+            <property id="displayFont" type="dropdown" mode="single">
+                <title>Heading font</title>
+                <default>nunito</default>
+                <options>
+                    <option name="quicksand">Quicksand</option>
+                    <option name="nunito">Nunito Sans</option>
+                    <option name="playfair">Playfair Display</option>
+                    <option name="oswald">Oswald</option>
+                    <option name="caveat">Caveat</option>
+                </options>
+            </property>
+            <property id="textScale" type="number"><title>Text size (%)</title><default>100</default></property>
+            <property id="backgroundColor" type="color"><title>Background colour</title><default>#0E1B33</default></property>
+            <property id="textColor" type="color"><title>Text colour</title><default>#FFFFFF</default></property>
+            <property id="accentColor" type="color"><title>Accent colour</title><default>#F2C14E</default></property>
+            <property id="backgroundImage" type="mediaSelector"><title>Background photo</title></property>
+            <property id="overlay" type="number"><title>Tint over the photo (%)</title><default>70</default></property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <twig><![CDATA[
+<div class="fx" id="fx"></div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="quicksand"] { --display-font: "easyCMS Quicksand", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.fx { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+.fx-head { display: flex; align-items: center; gap: calc(var(--u) * 1.2); flex: none; }
+.fx-logo { max-height: 100%; max-width: 30%; object-fit: contain; flex: none; }
+.fx-title { font-family: var(--display-font); font-weight: 800; font-size: calc(var(--u) * 2.2 * var(--s)); line-height: 1.05; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-clock { text-align: right; flex: none; line-height: 1.15; }
+.fx-time { font-weight: 800; font-size: calc(var(--u) * 1.6 * var(--s)); font-variant-numeric: tabular-nums; }
+.fx-day { font-size: calc(var(--u) * .78 * var(--s)); opacity: .8; }
+.fx-body { position: relative; flex: 1; min-height: 0; }
+.fx-page { position: absolute; inset: 0; display: grid; gap: 0 calc(var(--u) * 1.4); opacity: 0; transition: opacity .6s ease; align-content: center; }
+.fx-page.is-on { opacity: 1; }
+.fx-col { display: flex; flex-direction: column; min-width: 0; }
+.fx-cols { display: grid; grid-template-columns: 1fr minmax(0, 24%) minmax(0, 24%); align-items: end; gap: calc(var(--u) * .8); height: calc(var(--u) * 2.3); padding: 0 calc(var(--u) * .6) calc(var(--u) * .35); font-size: calc(max(var(--u) * .62, var(--row) * .19) * var(--s)); line-height: 1.15; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: {{accentColor}}; }
+.fx-cols span:not(:first-child), .fx-rate { text-align: right; }
+.fx-cols span { white-space: nowrap; overflow: hidden; }
+.fx-cols small { display: block; font-size: .8em; opacity: .75; letter-spacing: .08em; }
+.fx-row { display: grid; grid-template-columns: 1fr minmax(0, 24%) minmax(0, 24%); align-items: center; gap: calc(var(--u) * .8); height: var(--row); padding: 0 calc(var(--u) * .6); border-top: 1px solid color-mix(in srgb, {{textColor}} 14%, transparent); }
+.fx-row:nth-child(even) { background: color-mix(in srgb, {{textColor}} 5%, transparent); }
+.fx-cur { display: flex; align-items: center; gap: calc(var(--row) * .3); min-width: 0; }
+.fx-flag { flex: none; width: calc(var(--row) * .78); height: calc(var(--row) * .585); border-radius: calc(var(--row) * .07); background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+.fx-code { font-family: var(--display-font); font-weight: 800; font-size: calc(var(--row) * .46 * var(--s)); white-space: nowrap; }
+.fx-unit { font-weight: 700; opacity: .7; font-size: .7em; margin-right: .25em; }
+.fx-name { font-size: calc(var(--row) * .26 * var(--s)); opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-names { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.fx-rate { font-weight: 800; font-size: calc(var(--row) * .5 * var(--s)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The commission, as large as the rates (France: "caractères de taille égale"). */
+.fx-comm { flex: none; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; font-weight: 800; font-size: calc(var(--row) * .5 * var(--s)); line-height: 1.1; padding: 0 calc(var(--u) * .6); }
+.v-spotlight .fx-comm { font-size: calc(var(--sp) * .5 * var(--s)); }
+.tk-comm { font-weight: 800; }
+.fx-foot { flex: none; display: flex; justify-content: space-between; gap: calc(var(--u) * 1); align-items: flex-end; font-size: calc(var(--u) * .8 * var(--s)); opacity: .85; }
+.fx-foot p:last-child { text-align: right; white-space: nowrap; }
+.fx-dots { display: flex; gap: calc(var(--u) * .25); justify-content: center; }
+.fx-dots i { width: calc(var(--u) * .35); height: calc(var(--u) * .35); border-radius: 50%; background: currentColor; opacity: .3; }
+.fx-dots i.on { opacity: 1; background: {{accentColor}}; }
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+.f-gold { background-image: url("[[assetId=easycms-flag-gold]]"); }
+.f-silver { background-image: url("[[assetId=easycms-flag-silver]]"); }
+/* A second language takes turns with the first (body.alt every 6 s). */
+.l2 { display: none; }
+.alt .l2 { display: inline; }
+.alt .l1:not(:only-child) { display: none; }
+/* Spotlight: one currency at a time, very large. */
+.fx-page.sp { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--sp) * .6); }
+.sp-cur { display: flex; align-items: center; gap: calc(var(--sp) * .5); }
+.sp-flag { width: calc(var(--sp) * 2); height: calc(var(--sp) * 1.5); border-radius: calc(var(--sp) * .12); }
+.sp-code { font-family: var(--display-font); font-weight: 800; font-size: calc(var(--sp) * 1.4 * var(--s)); line-height: 1; }
+.sp-name { font-size: calc(var(--sp) * .5 * var(--s)); opacity: .75; }
+.sp-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--sp) * .4); }
+.sp-box { background: color-mix(in srgb, {{textColor}} 8%, transparent); border-radius: calc(var(--sp) * .25); padding: calc(var(--sp) * .35) calc(var(--sp) * .5); }
+.sp-k { font-size: calc(var(--sp) * .38 * var(--s)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: {{accentColor}}; }
+.sp-k small { margin-left: .6em; opacity: .75; }
+.sp-v { font-weight: 800; font-size: calc(var(--sp) * 1.6 * var(--s)); font-variant-numeric: tabular-nums; line-height: 1.1; }
+/* Ticker: one line that scrolls; everything sized from the strip's height. */
+.v-ticker { flex-direction: row !important; align-items: stretch; }
+.tk-label { flex: none; display: flex; align-items: center; padding: 0 calc(var(--h) * .35); background: {{accentColor}}; color: {{backgroundColor}}; font-family: var(--display-font); font-weight: 800; font-size: calc(var(--h) * .36 * var(--s)); white-space: nowrap; }
+.tk-view { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.tk-track { display: flex; white-space: nowrap; will-change: transform; }
+.tk-item { display: inline-flex; align-items: center; gap: calc(var(--h) * .14); padding: 0 calc(var(--h) * .45); font-size: calc(var(--h) * .34 * var(--s)); border-right: 1px solid color-mix(in srgb, {{textColor}} 25%, transparent); }
+.tk-item .fx-flag { width: calc(var(--h) * .5); height: calc(var(--h) * .375); }
+.tk-code { font-family: var(--display-font); }
+.tk-k { font-size: .62em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: {{accentColor}}; margin-left: calc(var(--h) * .12); }
+@keyframes tk { from { transform: translateX(0); } to { transform: translateX(var(--tk-shift)); } }
+.f-ae { background-image: url("[[assetId=easycms-flag-ae]]"); }
+.f-al { background-image: url("[[assetId=easycms-flag-al]]"); }
+.f-am { background-image: url("[[assetId=easycms-flag-am]]"); }
+.f-ar { background-image: url("[[assetId=easycms-flag-ar]]"); }
+.f-au { background-image: url("[[assetId=easycms-flag-au]]"); }
+.f-az { background-image: url("[[assetId=easycms-flag-az]]"); }
+.f-ba { background-image: url("[[assetId=easycms-flag-ba]]"); }
+.f-bh { background-image: url("[[assetId=easycms-flag-bh]]"); }
+.f-br { background-image: url("[[assetId=easycms-flag-br]]"); }
+.f-ca { background-image: url("[[assetId=easycms-flag-ca]]"); }
+.f-ch { background-image: url("[[assetId=easycms-flag-ch]]"); }
+.f-cl { background-image: url("[[assetId=easycms-flag-cl]]"); }
+.f-cn { background-image: url("[[assetId=easycms-flag-cn]]"); }
+.f-co { background-image: url("[[assetId=easycms-flag-co]]"); }
+.f-cz { background-image: url("[[assetId=easycms-flag-cz]]"); }
+.f-dk { background-image: url("[[assetId=easycms-flag-dk]]"); }
+.f-do { background-image: url("[[assetId=easycms-flag-do]]"); }
+.f-dz { background-image: url("[[assetId=easycms-flag-dz]]"); }
+.f-eg { background-image: url("[[assetId=easycms-flag-eg]]"); }
+.f-eu { background-image: url("[[assetId=easycms-flag-eu]]"); }
+.f-gb { background-image: url("[[assetId=easycms-flag-gb]]"); }
+.f-ge { background-image: url("[[assetId=easycms-flag-ge]]"); }
+.f-hk { background-image: url("[[assetId=easycms-flag-hk]]"); }
+.f-hu { background-image: url("[[assetId=easycms-flag-hu]]"); }
+.f-id { background-image: url("[[assetId=easycms-flag-id]]"); }
+.f-il { background-image: url("[[assetId=easycms-flag-il]]"); }
+.f-in { background-image: url("[[assetId=easycms-flag-in]]"); }
+.f-is { background-image: url("[[assetId=easycms-flag-is]]"); }
+.f-jo { background-image: url("[[assetId=easycms-flag-jo]]"); }
+.f-jp { background-image: url("[[assetId=easycms-flag-jp]]"); }
+.f-kr { background-image: url("[[assetId=easycms-flag-kr]]"); }
+.f-kw { background-image: url("[[assetId=easycms-flag-kw]]"); }
+.f-kz { background-image: url("[[assetId=easycms-flag-kz]]"); }
+.f-ma { background-image: url("[[assetId=easycms-flag-ma]]"); }
+.f-md { background-image: url("[[assetId=easycms-flag-md]]"); }
+.f-mk { background-image: url("[[assetId=easycms-flag-mk]]"); }
+.f-mx { background-image: url("[[assetId=easycms-flag-mx]]"); }
+.f-my { background-image: url("[[assetId=easycms-flag-my]]"); }
+.f-no { background-image: url("[[assetId=easycms-flag-no]]"); }
+.f-nz { background-image: url("[[assetId=easycms-flag-nz]]"); }
+.f-om { background-image: url("[[assetId=easycms-flag-om]]"); }
+.f-pe { background-image: url("[[assetId=easycms-flag-pe]]"); }
+.f-ph { background-image: url("[[assetId=easycms-flag-ph]]"); }
+.f-pk { background-image: url("[[assetId=easycms-flag-pk]]"); }
+.f-pl { background-image: url("[[assetId=easycms-flag-pl]]"); }
+.f-qa { background-image: url("[[assetId=easycms-flag-qa]]"); }
+.f-ro { background-image: url("[[assetId=easycms-flag-ro]]"); }
+.f-rs { background-image: url("[[assetId=easycms-flag-rs]]"); }
+.f-ru { background-image: url("[[assetId=easycms-flag-ru]]"); }
+.f-sa { background-image: url("[[assetId=easycms-flag-sa]]"); }
+.f-se { background-image: url("[[assetId=easycms-flag-se]]"); }
+.f-sg { background-image: url("[[assetId=easycms-flag-sg]]"); }
+.f-th { background-image: url("[[assetId=easycms-flag-th]]"); }
+.f-tn { background-image: url("[[assetId=easycms-flag-tn]]"); }
+.f-tr { background-image: url("[[assetId=easycms-flag-tr]]"); }
+.f-tw { background-image: url("[[assetId=easycms-flag-tw]]"); }
+.f-ua { background-image: url("[[assetId=easycms-flag-ua]]"); }
+.f-us { background-image: url("[[assetId=easycms-flag-us]]"); }
+.f-vn { background-image: url("[[assetId=easycms-flag-vn]]"); }
+.f-xx { background-image: url("[[assetId=easycms-flag-xx]]"); }
+.f-za { background-image: url("[[assetId=easycms-flag-za]]"); }
+            ]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+var p = properties;
+var W = parseFloat(p.designWidth) || 1920, H = parseFloat(p.designHeight) || 1080;
+document.documentElement.style.width = W + 'px';
+document.documentElement.style.height = H + 'px';
+document.body.style.width = W + 'px';
+document.body.style.height = H + 'px';
+document.body.setAttribute('data-font', p.displayFont || 'nunito');
+document.body.style.setProperty('--s', (parseFloat(p.textScale) || 100) / 100);
+if (p.backgroundImage) {
+  var easycmsTint = parseFloat(p.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 70 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + p.backgroundImage + '")').prependTo('body');
+}
+
+/* ---------- words ---------- */
+var LABELS = {
+  en: { buy: 'We buy', sell: 'We sell', cur: 'Currency', ref: 'Rates of', gold: 'Gold', silver: 'Silver', gram: 'per gram', rates: 'Exchange rates' },
+  fr: { buy: 'Nous achetons', sell: 'Nous vendons', cur: 'Devise', ref: 'Cours du', gold: 'Or', silver: 'Argent', gram: 'le gramme', rates: 'Cours des devises' },
+  nl: { buy: 'Wij kopen', sell: 'Wij verkopen', cur: 'Munt', ref: 'Koersen van', gold: 'Goud', silver: 'Zilver', gram: 'per gram', rates: 'Wisselkoersen' },
+  de: { buy: 'Ankauf', sell: 'Verkauf', cur: 'Währung', ref: 'Kurse vom', gold: 'Gold', silver: 'Silber', gram: 'pro Gramm', rates: 'Wechselkurse' },
+  es: { buy: 'Compramos', sell: 'Vendemos', cur: 'Divisa', ref: 'Cambio del', gold: 'Oro', silver: 'Plata', gram: 'por gramo', rates: 'Tipos de cambio' },
+  it: { buy: 'Acquistiamo', sell: 'Vendiamo', cur: 'Valuta', ref: 'Cambi del', gold: 'Oro', silver: 'Argento', gram: 'al grammo', rates: 'Cambi' },
+  pt: { buy: 'Compramos', sell: 'Vendemos', cur: 'Moeda', ref: 'Câmbio de', gold: 'Ouro', silver: 'Prata', gram: 'por grama', rates: 'Câmbios' },
+  pl: { buy: 'Kupujemy', sell: 'Sprzedajemy', cur: 'Waluta', ref: 'Kursy z', gold: 'Złoto', silver: 'Srebro', gram: 'za gram', rates: 'Kursy walut' },
+  tr: { buy: 'Alış', sell: 'Satış', cur: 'Döviz', ref: 'Kurlar', gold: 'Altın', silver: 'Gümüş', gram: 'gram', rates: 'Döviz kurları' },
+  ru: { buy: 'Покупка', sell: 'Продажа', cur: 'Валюта', ref: 'Курсы на', gold: 'Золото', silver: 'Серебро', gram: 'за грамм', rates: 'Курсы валют' },
+  uk: { buy: 'Купівля', sell: 'Продаж', cur: 'Валюта', ref: 'Курси на', gold: 'Золото', silver: 'Срібло', gram: 'за грам', rates: 'Курси валют' },
+  zh: { buy: '买入', sell: '卖出', cur: '货币', ref: '汇率日期', gold: '黄金', silver: '白银', gram: '每克', rates: '外汇牌价' },
+  ja: { buy: '買取', sell: '販売', cur: '通貨', ref: 'レート', gold: '金', silver: '銀', gram: '1グラム', rates: '為替レート' },
+  ar: { buy: 'نشتري', sell: 'نبيع', cur: 'العملة', ref: 'أسعار يوم', gold: 'ذهب', silver: 'فضة', gram: 'للغرام', rates: 'أسعار الصرف' }
+};
+var lang = String(p.lang || 'en').toLowerCase();
+var lang2 = String(p.lang2 || '').toLowerCase();
+if (!LABELS[lang]) lang = 'en';
+if (!LABELS[lang2] || lang2 === lang) lang2 = '';
+var namers = {};
+var namer = function (lg) {
+  if (namers[lg] === undefined) { try { namers[lg] = new Intl.DisplayNames([lg], { type: 'currency' }); } catch (e) { namers[lg] = null; } }
+  return namers[lg];
+};
+var METAL = { XAU24: ['gold', '24K'], XAU22: ['gold', '22K'], XAU18: ['gold', '18K'], XAU14: ['gold', '14K'], XAG999: ['silver', '999'] };
+var nameIn = function (code, lg) {
+  if (METAL[code]) return LABELS[lg][METAL[code][0]] + ' ' + METAL[code][1];
+  var n = namer(lg);
+  return n ? (n.of(code) || '') : '';
+};
+// Text in the board's language, and in the second one when set: they take turns (CSS .alt).
+var two = function (fn) {
+  var $s = $('<span class="l">');
+  $('<span class="l1">').text(fn(lang)).appendTo($s);
+  if (lang2) $('<span class="l2">').attr('dir', 'auto').text(fn(lang2)).appendTo($s);
+  return $s;
+};
+var fmt = function (n, d) {
+  if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '—';
+  try { return Number(n).toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return Number(n).toFixed(d); }
+};
+var base = String(p.base || 'EUR').toUpperCase();
+var foreign = p.quote === 'foreign';
+var only = String(p.codes || '').toUpperCase().split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+var rows = (items || []).filter(function (r) { return r && r.Code && r.Mode !== 'hidden' && (!only.length || only.indexOf(String(r.Code).toUpperCase()) >= 0); }).sort(function (a, b) { return (Number(a.Position) || 0) - (Number(b.Position) || 0); });
+var CUR_FLAG = { USD:'us',GBP:'gb',CHF:'ch',EUR:'eu',JPY:'jp',CAD:'ca',AUD:'au',NZD:'nz',CNY:'cn',HKD:'hk',SGD:'sg',THB:'th',TRY:'tr',PLN:'pl',CZK:'cz',HUF:'hu',SEK:'se',NOK:'no',DKK:'dk',ISK:'is',RON:'ro',RSD:'rs',BAM:'ba',MKD:'mk',ALL:'al',UAH:'ua',ILS:'il',AED:'ae',SAR:'sa',QAR:'qa',KWD:'kw',BHD:'bh',OMR:'om',JOD:'jo',EGP:'eg',MAD:'ma',TND:'tn',DZD:'dz',ZAR:'za',INR:'in',PKR:'pk',IDR:'id',MYR:'my',PHP:'ph',KRW:'kr',VND:'vn',TWD:'tw',BRL:'br',MXN:'mx',ARS:'ar',CLP:'cl',COP:'co',PEN:'pe',DOP:'do',RUB:'ru',GEL:'ge',AMD:'am',AZN:'az',KZT:'kz',MDL:'md' };
+var flagOf = function (code) { return METAL[code] ? METAL[code][0] : (CUR_FLAG[code] || 'xx'); };
+var decOf = function (r) { return isNaN(Number(r.Decimals)) ? 4 : Number(r.Decimals); };
+// "100 JPY", "Gold 18K" (a metal reads as its name, per gram), "USD".
+var codeLine = function (r) {
+  var code = String(r.Code).toUpperCase();
+  var unit = Number(r.Unit) || 1;
+  if (METAL[code]) return two(function (lg) { return nameIn(code, lg); });
+  return $('<span>').append(unit > 1 && !foreign ? $('<span class="fx-unit">').text(unit.toLocaleString(lang)) : null, document.createTextNode(code));
+};
+var subLine = function (r) {
+  var code = String(r.Code).toUpperCase();
+  if (METAL[code]) return two(function (lg) { var g = Number(r.Unit) || 1; return (g > 1 ? g + ' g · ' : '') + LABELS[lg].gram; });
+  return two(function (lg) { return nameIn(code, lg); });
+};
+var dates = rows.map(function (r) { return String(r.RateDate || ''); }).filter(Boolean).sort();
+var last = dates.length ? dates[dates.length - 1] : '';
+var dateText = function (lg) {
+  if (!last || String(p.showDate) === '0') return '';
+  var d = new Date(last + 'T12:00:00');
+  try { return LABELS[lg].ref + ' ' + (isNaN(d) ? last : d.toLocaleDateString(lg, { day: 'numeric', month: 'long', year: 'numeric' })); } catch (e) { return LABELS[lg].ref + ' ' + last; }
+};
+var timers = window.easycmsFxTimers || (window.easycmsFxTimers = []);
+while (timers.length) clearInterval(timers.pop());
+if (lang2) timers.push(setInterval(function () { document.body.classList.toggle('alt'); }, 6000));
+
+var variant = p.variant || 'window';
+var $fx = $(target).find('#fx').addClass('v-' + variant);
+
+/* ---------- Ticker: one line that scrolls, for LED strips and bands ---------- */
+if (variant === 'ticker') {
+  var hU = H / 10;
+  document.body.style.setProperty('--h', H + 'px');
+  $fx.css({ padding: 0 });
+  if (p.title) $('<div class="tk-label">').text(p.title).appendTo($fx);
+  var $track = $('<div class="tk-track">').appendTo($('<div class="tk-view">').appendTo($fx));
+  var item = function (r) {
+    var dec = decOf(r);
+    return $('<span class="tk-item">').append(
+      $('<span class="fx-flag">').addClass('f-' + flagOf(String(r.Code).toUpperCase())),
+      $('<strong class="tk-code">').append(codeLine(r)),
+      $('<span class="tk-k">').append(two(function (lg) { return LABELS[lg].buy; })), $('<strong>').text(fmt(r.Buy, dec)),
+      $('<span class="tk-k">').append(two(function (lg) { return LABELS[lg].sell; })), $('<strong>').text(fmt(r.Sell, dec))
+    );
+  };
+  // Twice the list, so the loop joins without a gap.
+  var tkComm = String(p.commission || '').trim();
+  for (var k = 0; k < 2; k++) {
+    rows.forEach(function (r) { $track.append(item(r)); });
+    if (tkComm) $track.append($('<span class="tk-item tk-comm">').text(tkComm));
+  }
+  var speed = Math.max(20, parseFloat(p.tickerSpeed) || 90); // px per second at the design size
+  setTimeout(function () {
+    var half = $track[0].scrollWidth / 2;
+    $track.css('animation', 'tk ' + Math.max(8, half / speed) + 's linear infinite');
+    document.body.style.setProperty('--tk-shift', -half + 'px');
+  }, 50);
+  properties.widgetDesignWidth = W;
+  properties.widgetDesignHeight = H;
+  $(target).xiboLayoutScaler(properties);
+  return;
+}
+
+// Sizes: one unit is 1/40 of the shorter side.
+var u = Math.min(W, H) / 40;
+var pad = u * 1.6;
+$fx.css({ padding: pad + 'px', gap: (u * 0.9) + 'px' });
+document.body.style.setProperty('--u', u + 'px');
+
+// Header: logo, title, date and time.
+var headH = u * (variant === 'window' || variant === 'counter' ? 3 : 3.4);
+var $head = $('<div class="fx-head">').css('height', headH + 'px').appendTo($fx);
+if (p.logo) $('<img class="fx-logo" alt="">').attr('src', p.logo).appendTo($head);
+$('<div class="fx-title">').text(p.title || '').appendTo($head);
+if (String(p.showClock) !== '0') {
+  var $clock = $('<div class="fx-clock"><div class="fx-time"></div><div class="fx-day"></div></div>').appendTo($head);
+  var tick = function () {
+    var now = new Date();
+    try {
+      var hh = now.getHours(), mm = (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+      $clock.find('.fx-time').text(String(p.clock) === '12' ? (hh % 12 || 12) + ':' + mm + ' ' + (hh < 12 ? 'AM' : 'PM') : String(p.clock) === '24' ? (hh < 10 ? '0' : '') + hh + ':' + mm : now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }));
+      $clock.find('.fx-day').text(now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }));
+    } catch (e) { $clock.find('.fx-time').text(now.toTimeString().slice(0, 5)); }
+  };
+  tick();
+  timers.push(setInterval(tick, 15000));
+}
+
+// Footer: the office's line (commission, licence) and the rates' date.
+var footH = u * 1.6;
+var $body = $('<div class="fx-body">').appendTo($fx);
+var $foot = $('<div class="fx-foot">').css('min-height', footH + 'px').appendTo($fx);
+$('<p>').text(p.footer || '').appendTo($foot);
+var $dots = $('<div class="fx-dots">');
+$('<p>').append(two(dateText)).appendTo($foot);
+var comm = String(p.commission || '').trim();
+var bodyH = H - 2 * pad - headH - footH - 2 * u * 0.9 - (comm ? u * 0.9 : 0);
+var innerW = W - 2 * pad;
+var rotate = function (count, $pages) {
+  if (count < 2) return;
+  for (var i = 0; i < count; i++) $('<i>').toggleClass('on', i === 0).appendTo($dots);
+  $foot.children().first().after($dots);
+  var current = 0;
+  timers.push(setInterval(function () {
+    current = (current + 1) % count;
+    $pages.children().removeClass('is-on').eq(current).addClass('is-on');
+    $dots.children().removeClass('on').eq(current).addClass('on');
+  }, (parseInt(p.pageDuration, 10) || (variant === 'spotlight' ? 8 : 12)) * 1000));
+};
+
+/* ---------- Spotlight: one currency at a time, very large ---------- */
+if (variant === 'spotlight') {
+  document.body.style.setProperty('--sp', Math.min(bodyH / 7, innerW / 9) + 'px');
+  rows.forEach(function (r, i) {
+    var dec = decOf(r);
+    var box = function (key, value) {
+      return $('<div class="sp-box">').append($('<div class="sp-k">').append(two(function (lg) { return LABELS[lg][key]; }), foreign ? null : $('<small>').text(base)), $('<div class="sp-v">').text(fmt(value, dec)));
+    };
+    $('<div class="fx-page sp">').toggleClass('is-on', i === 0).append(
+      $('<div class="sp-cur">').append($('<span class="fx-flag sp-flag">').addClass('f-' + flagOf(String(r.Code).toUpperCase())), $('<div class="sp-names">').append($('<div class="sp-code">').append(codeLine(r)), $('<div class="sp-name">').append(subLine(r)))),
+      $('<div class="sp-boxes">').append(box('buy', r.Buy), box('sell', r.Sell))
+    ).appendTo($body);
+  });
+  if (comm) {
+    var spSize = Math.min(bodyH / 7, innerW / 9);
+    $('<div class="fx-comm">').css('height', spSize * 0.8 + 'px').text(comm).insertAfter($body);
+  }
+  rotate(rows.length, $body);
+  properties.widgetDesignWidth = W;
+  properties.widgetDesignHeight = H;
+  $(target).xiboLayoutScaler(properties);
+  return;
+}
+
+/* ---------- Tables: Window wall, Counter grid, Reception ---------- */
+var colsH = u * 2.3;
+var cols = variant === 'counter' ? (W >= H ? 2 : 1) : 1;
+var minRow = u * (variant === 'reception' ? 3.2 : 2.2);
+// As tall as the space allows, but never so tall that a rate overflows its column.
+var maxRow = Math.min(u * (variant === 'reception' ? 6 : 5.5), ((innerW - (cols - 1) * u * 1.4) / cols) * 0.115);
+// The commission line takes the height of one row (two when it is long), at the rates' size.
+var avail = bodyH - colsH;
+var scale = (parseFloat(p.textScale) || 100) / 100;
+var perCol, cap, pages, shown, rowsInCol, row;
+var commLines = comm ? 1 : 0;
+var maxRow0 = maxRow;
+var fit = function () {
+  var cols0 = variant === 'counter' ? (W >= H ? 2 : 1) : 1;
+  cols = cols0;
+  maxRow = maxRow0;
+  perCol = Math.max(1, Math.floor(avail / minRow) - commLines);
+  cap = perCol * cols;
+  if (variant === 'counter' && cols === 2 && rows.length <= Math.floor(avail / (u * 2.6)) - commLines) {
+    cols = 1;
+    cap = perCol;
+    maxRow = Math.min(u * 5.5, innerW * 0.115);
+  }
+  shown = Math.min(rows.length, cap);
+  rowsInCol = Math.max(1, Math.ceil(shown / cols));
+  row = Math.max(minRow, Math.min(maxRow, avail / (rowsInCol + commLines)));
+};
+fit();
+// A rough width at the rates' size; a line that would not fit wraps onto a second row.
+if (comm && comm.length * 0.55 * row * 0.5 * scale > innerW) {
+  commLines = 2;
+  fit();
+}
+pages = [];
+for (var i = 0; i < rows.length; i += cap) pages.push(rows.slice(i, i + cap));
+if (!pages.length) pages.push([]);
+document.body.style.setProperty('--row', row + 'px');
+
+var headRow = function () {
+  // In the home currency (EUR), or foreign units per 1 EUR.
+  var label = function (key) { return $('<span>').append(two(function (lg) { return LABELS[lg][key]; }), foreign ? null : $('<small>').text(base)); };
+  return $('<div class="fx-cols">').append(foreign ? $('<span>').text('1 ' + base + ' =') : $('<span>').append(two(function (lg) { return LABELS[lg].cur; })), label('buy'), label('sell'));
+};
+pages.forEach(function (list, pi) {
+  var $page = $('<div class="fx-page">').css('grid-template-columns', 'repeat(' + cols + ', minmax(0, 1fr))').appendTo($body);
+  var per = Math.ceil(list.length / cols) || 1;
+  for (var c = 0; c < cols; c++) {
+    var $col = $('<div class="fx-col">').append(headRow()).appendTo($page);
+    list.slice(c * per, (c + 1) * per).forEach(function (r) {
+      var code = String(r.Code).toUpperCase();
+      var dec = decOf(r);
+      var $nm = $('<div class="fx-names">').append($('<span class="fx-code">').append(codeLine(r)));
+      if (String(p.showNames) !== '0' || METAL[code]) $('<span class="fx-name">').append(subLine(r)).appendTo($nm);
+      var $cur = $('<div class="fx-cur">').append($('<span class="fx-flag">').addClass('f-' + flagOf(code)), $nm);
+      $('<div class="fx-row">').toggleClass('is-metal', Boolean(METAL[code])).append($cur, $('<span class="fx-rate">').text(fmt(r.Buy, dec)), $('<span class="fx-rate">').text(fmt(r.Sell, dec))).appendTo($col);
+    });
+  }
+  if (pi === 0) $page.addClass('is-on');
+});
+if (comm) $('<div class="fx-comm">').css('height', row * commLines + 'px').text(comm).insertAfter($body);
+rotate(pages.length, $body);
+// A long label ("Nous achetons") shrinks to fit its column rather than being cut.
+$(target).find('.fx-cols > span').each(function () {
+  var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+  while (el.scrollWidth > el.clientWidth + 1 && size > 8 && n++ < 30) { size *= 0.94; el.style.fontSize = size + 'px'; }
+});
+// Drawn at the layout's own size: the scaler keeps it 1:1.
+properties.widgetDesignWidth = W;
+properties.widgetDesignHeight = H;
+$(target).xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+            <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+            <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+            <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+            <asset id="easycms-flag-gold" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/gold.svg"></asset>
+            <asset id="easycms-flag-silver" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/silver.svg"></asset>
+            <asset id="easycms-flag-ae" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ae.svg"></asset>
+            <asset id="easycms-flag-al" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/al.svg"></asset>
+            <asset id="easycms-flag-am" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/am.svg"></asset>
+            <asset id="easycms-flag-ar" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ar.svg"></asset>
+            <asset id="easycms-flag-au" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/au.svg"></asset>
+            <asset id="easycms-flag-az" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/az.svg"></asset>
+            <asset id="easycms-flag-ba" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ba.svg"></asset>
+            <asset id="easycms-flag-bh" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/bh.svg"></asset>
+            <asset id="easycms-flag-br" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/br.svg"></asset>
+            <asset id="easycms-flag-ca" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ca.svg"></asset>
+            <asset id="easycms-flag-ch" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ch.svg"></asset>
+            <asset id="easycms-flag-cl" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/cl.svg"></asset>
+            <asset id="easycms-flag-cn" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/cn.svg"></asset>
+            <asset id="easycms-flag-co" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/co.svg"></asset>
+            <asset id="easycms-flag-cz" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/cz.svg"></asset>
+            <asset id="easycms-flag-dk" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/dk.svg"></asset>
+            <asset id="easycms-flag-do" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/do.svg"></asset>
+            <asset id="easycms-flag-dz" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/dz.svg"></asset>
+            <asset id="easycms-flag-eg" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/eg.svg"></asset>
+            <asset id="easycms-flag-eu" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/eu.svg"></asset>
+            <asset id="easycms-flag-gb" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/gb.svg"></asset>
+            <asset id="easycms-flag-ge" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ge.svg"></asset>
+            <asset id="easycms-flag-hk" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/hk.svg"></asset>
+            <asset id="easycms-flag-hu" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/hu.svg"></asset>
+            <asset id="easycms-flag-id" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/id.svg"></asset>
+            <asset id="easycms-flag-il" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/il.svg"></asset>
+            <asset id="easycms-flag-in" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/in.svg"></asset>
+            <asset id="easycms-flag-is" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/is.svg"></asset>
+            <asset id="easycms-flag-jo" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/jo.svg"></asset>
+            <asset id="easycms-flag-jp" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/jp.svg"></asset>
+            <asset id="easycms-flag-kr" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/kr.svg"></asset>
+            <asset id="easycms-flag-kw" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/kw.svg"></asset>
+            <asset id="easycms-flag-kz" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/kz.svg"></asset>
+            <asset id="easycms-flag-ma" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ma.svg"></asset>
+            <asset id="easycms-flag-md" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/md.svg"></asset>
+            <asset id="easycms-flag-mk" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/mk.svg"></asset>
+            <asset id="easycms-flag-mx" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/mx.svg"></asset>
+            <asset id="easycms-flag-my" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/my.svg"></asset>
+            <asset id="easycms-flag-no" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/no.svg"></asset>
+            <asset id="easycms-flag-nz" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/nz.svg"></asset>
+            <asset id="easycms-flag-om" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/om.svg"></asset>
+            <asset id="easycms-flag-pe" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/pe.svg"></asset>
+            <asset id="easycms-flag-ph" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ph.svg"></asset>
+            <asset id="easycms-flag-pk" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/pk.svg"></asset>
+            <asset id="easycms-flag-pl" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/pl.svg"></asset>
+            <asset id="easycms-flag-qa" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/qa.svg"></asset>
+            <asset id="easycms-flag-ro" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ro.svg"></asset>
+            <asset id="easycms-flag-rs" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/rs.svg"></asset>
+            <asset id="easycms-flag-ru" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ru.svg"></asset>
+            <asset id="easycms-flag-sa" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/sa.svg"></asset>
+            <asset id="easycms-flag-se" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/se.svg"></asset>
+            <asset id="easycms-flag-sg" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/sg.svg"></asset>
+            <asset id="easycms-flag-th" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/th.svg"></asset>
+            <asset id="easycms-flag-tn" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/tn.svg"></asset>
+            <asset id="easycms-flag-tr" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/tr.svg"></asset>
+            <asset id="easycms-flag-tw" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/tw.svg"></asset>
+            <asset id="easycms-flag-ua" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/ua.svg"></asset>
+            <asset id="easycms-flag-us" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/us.svg"></asset>
+            <asset id="easycms-flag-vn" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/vn.svg"></asset>
+            <asset id="easycms-flag-xx" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/xx.svg"></asset>
+            <asset id="easycms-flag-za" type="path" mimeType="image/svg+xml" autoInclude="false" path="/custom/modules/assets/flags/za.svg"></asset>
+        </assets>
+    </template>
+</templates>

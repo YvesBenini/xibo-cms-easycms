@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Notice: an announcement or a warning (a closure, a quality alert,
+  a delay). A round symbol, a headline, a message of a few lines and a
+  footer line. Used by easyCMS Studio's "Notice" design and available in
+  the Layout Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080 and scaled to its region.
+-->
+<module>
+    <id>easycms-notice</id>
+    <name>easyCMS Notice</name>
+    <author>easyCMS</author>
+    <description>An announcement or warning: a symbol, a headline and a message</description>
+    <icon>fa fa-exclamation-circle</icon>
+    <class></class>
+    <type>easycms-notice</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="symbol" type="text">
+            <title>Symbol</title>
+            <helpText>One character in the circle, for example ! or i. Leave empty for none.</helpText>
+            <default>!</default>
+        </property>
+        <property id="eyebrow" type="text">
+            <title>Small line above</title>
+            <default>Important</default>
+        </property>
+        <property id="headline" type="text">
+            <title>Headline</title>
+            <default>School closed today</default>
+        </property>
+        <property id="message" type="textArea">
+            <title>Message</title>
+            <default>Because of the snow the school is closed.
+We will post updates on the school website.</default>
+        </property>
+        <property id="footer" type="text">
+            <title>Footer line</title>
+            <helpText>Optional, for example when it was last updated.</helpText>
+            <default>Updated at 7:30</default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#B3133A</default>
+        </property>
+        <property id="symbolColor" type="color">
+            <title>Symbol colour</title>
+            <default>#FFD166</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="notice{% if not symbol %} no-symbol{% endif %}">
+  {% if symbol %}<div class="symbol">{{symbol}}</div>{% endif %}
+  <div class="copy">
+    {% if eyebrow %}<div class="eyebrow">{{eyebrow}}</div>{% endif %}
+    <div class="headline">{{headline}}</div>
+    {% if message %}<div class="message">{{message}}</div>{% endif %}
+    {% if footer %}<div class="footer">{{footer}}</div>{% endif %}
+  </div>
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.notice { width: 1920px; height: 1080px; padding: 110px 150px; display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 96px; align-items: center; }
+.notice.no-symbol { grid-template-columns: minmax(0, 1fr); }
+.symbol { width: 250px; height: 250px; border-radius: 50%; background: {{symbolColor}}; color: {{backgroundColor}}; display: flex; align-items: center; justify-content: center; font-family: var(--display-font); font-weight: 700; font-size: 190px; line-height: 1; }
+.copy { display: flex; flex-direction: column; gap: 34px; max-height: 860px; overflow: hidden; }
+.eyebrow { font-size: calc(48px * var(--s)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.headline { font-family: var(--display-font); font-weight: 700; font-size: calc(165px * var(--s)); line-height: .95; overflow-wrap: normal; }
+.message { font-size: calc(60px * var(--s)); line-height: 1.25; white-space: pre-line; }
+.footer { font-size: calc(42px * var(--s)); opacity: .75; margin-top: 12px; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .notice { width: 1080px; height: 1920px; padding: 140px 100px; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 70px; }
+.portrait .copy { max-height: 1300px; }
+.portrait .headline { font-size: calc(150px * var(--s)); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return fit;
+};
+easycmsStyle(properties, '.copy', '.headline');
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

@@ -17,3 +17,7 @@
 *.PDF	 diff=astextplain
 *.rtf	 diff=astextplain
 *.RTF	 diff=astextplain
+
+# easyCMS: stored byte for byte, as they run (xibo/source-check.sh compares hashes)
+/custom/modules/** -text
+/easycms/** -text

@@ -1,0 +1,234 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS News frame: the full-screen frame of easyCMS Studio's "Video with
+  news" design. It draws the background (colour, or a tinted photo), the time
+  and date, an optional logo, and the coloured news bar with its label. Studio
+  lays two core widgets on top of it: the video (in the frame, or large) and
+  an RSS ticker inside the bar, right of the label. With no news feed, the bar
+  shows the customer's own line instead.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080; the geometry must match the "news" builder in
+  xibo/studio/designs.js (NEWS_BOXES).
+-->
+<module>
+    <id>easycms-newsframe</id>
+    <name>easyCMS News frame</name>
+    <author>easyCMS</author>
+    <description>The frame around a video with news: time, logo and the news bar</description>
+    <icon>fa fa-newspaper-o</icon>
+    <class></class>
+    <type>easycms-newsframe</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>10</defaultDuration>
+    <startWidth>1920</startWidth>
+    <startHeight>1080</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="size" type="dropdown" mode="single">
+            <title>Video size</title>
+            <default>framed</default>
+            <options>
+                <option name="framed">In a frame, with the time and logo above</option>
+                <option name="large">Large, with the time in the news bar</option>
+            </options>
+        </property>
+        <property id="label" type="text">
+            <title>Label in the news bar</title>
+            <default>News</default>
+        </property>
+        <property id="showNews" type="checkbox">
+            <title>A news ticker runs in the bar</title>
+            <helpText>Set by Studio. Off, the bar shows the line below.</helpText>
+            <default>1</default>
+        </property>
+        <property id="message" type="text">
+            <title>Your line in the bar</title>
+            <helpText>Shown when there is no news ticker.</helpText>
+            <default></default>
+        </property>
+        <property id="logo" type="mediaSelector">
+            <title>Logo</title>
+            <helpText>Optional, top right.</helpText>
+        </property>
+        <property id="lang" type="languageSelector" variant="momentLocales">
+            <title>Language of the date</title>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="barColor" type="color">
+            <title>News bar colour</title>
+            <helpText>The words in the bar turn dark or light by themselves to stay readable.</helpText>
+            <default>#C4308F</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+        <property id="clock" type="text"><title>Clock: 12 or 24</title><helpText>Set by easyCMS Studio from Settings: 12 for 2:30 PM, 24 for 14:30, empty for this design's own way</helpText><default></default></property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="frame">
+  <div class="top">
+    <div class="clock"><span class="time"></span><span class="date"></span></div>
+    <div class="logo"></div>
+  </div>
+  <div class="screen"></div>
+  <div class="bar">
+    <div class="tag"><span class="tag-label">{{label}}</span><span class="tag-time"></span></div>
+    <div class="bar-msg">{{message}}</div>
+  </div>
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; --bar-fg: #FFFFFF; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.frame { position: relative; width: 1920px; height: 1080px; }
+/* Framed: the time and the logo above the video. These boxes match NEWS_BOXES in designs.js. */
+.top { position: absolute; left: 64px; right: 64px; top: 30px; height: 160px; display: flex; align-items: center; justify-content: space-between; gap: 48px; }
+.clock { display: flex; align-items: baseline; gap: 28px; min-width: 0; }
+.time { font-family: var(--display-font); font-weight: 700; font-size: calc(108px * var(--s)); line-height: 1; font-variant-numeric: tabular-nums; }
+.date { font-size: calc(40px * var(--s)); opacity: .85; white-space: nowrap; }
+.logo { width: 520px; height: 150px; flex: none; background-repeat: no-repeat; background-size: contain; background-position: right center; }
+.screen { position: absolute; left: 320px; top: 210px; width: 1280px; height: 720px; background: #000; }
+.bar { position: absolute; left: 0; right: 0; top: 960px; height: 120px; display: flex; align-items: center; background: {{barColor}}; color: var(--bar-fg); }
+.tag { width: 260px; height: 120px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0 20px; background: rgba(0, 0, 0, .22); font-family: var(--display-font); font-weight: 700; font-size: calc(46px * var(--s)); white-space: nowrap; overflow: hidden; }
+.tag-time { display: none; font-variant-numeric: tabular-nums; }
+.bar-msg { flex: 1; min-width: 0; padding: 0 44px; font-size: calc(46px * var(--s)); font-weight: 600; white-space: nowrap; overflow: hidden; }
+body[data-news="1"] .bar-msg { visibility: hidden; }
+/* Large: the video takes the screen above the bar; the time moves into the bar. */
+body[data-size="large"] .top, body[data-size="large"] .screen { display: none; }
+body[data-size="large"] .tag-label { display: none; }
+body[data-size="large"] .tag-time { display: inline; }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onInitialize><![CDATA[
+moment.locale(properties.lang || globalOptions.locale);
+var easycmsLT = String(properties.clock) === '12' ? 'h:mm A' : String(properties.clock) === '24' ? 'HH:mm' : 'LT';
+xiboIC.set(id, 'easycmsTick', function () {
+  var t = moment().format(easycmsLT);
+  $('.frame .time, .frame .tag-time').text(t);
+  $('.frame .date').text(moment().format('dddd D MMMM'));
+});
+    ]]></onInitialize>
+    <onVisible><![CDATA[
+var tick = xiboIC.get(id, 'easycmsTick');
+if (typeof tick === 'function') {
+  tick();
+  setInterval(tick, 10000);
+}
+    ]]></onVisible>
+    <onRender><![CDATA[
+var body = document.body;
+body.setAttribute('data-size', properties.size === 'large' ? 'large' : 'framed');
+body.setAttribute('data-news', String(properties.showNews) === '1' ? '1' : '0');
+// Dark or light words on the bar, whichever reads better on its colour.
+var easycmsBarFg = (function (hex) {
+  var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+  if (!m) return '#FFFFFF';
+  var c = [m[1], m[2], m[3]].map(function (h) {
+    var v = parseInt(h, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return lum > 0.4 ? '#1A1033' : '#FFFFFF';
+})(properties.barColor);
+body.style.setProperty('--bar-fg', easycmsBarFg);
+if (properties.logo) $('.frame .logo').css('background-image', 'url("' + properties.logo + '")');
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = box ? $(target).find(box)[0] : null;
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollWidth > b.clientWidth + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, '.top', '.date, .tag, .bar-msg');
+var tick = xiboIC.get(id, 'easycmsTick');
+if (typeof tick === 'function') tick();
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+properties.widgetDesignWidth = 1920;
+properties.widgetDesignHeight = 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

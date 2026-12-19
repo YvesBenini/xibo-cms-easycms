@@ -1,0 +1,231 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Big menu frame: the background and the panels of a "Big menu"
+  screen (group heading bars, logos, part labels). The prices themselves are
+  live menu lists in regions of their own above it (template
+  easycms_studio_menu_list), placed by Studio at the positions in `wall`,
+  which bigmenu.js works out. Drawn at the layout's own size.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+-->
+<module>
+    <id>easycms-menuwall</id>
+    <name>easyCMS Big menu</name>
+    <author>easyCMS</author>
+    <description>The panels of a Big menu screen, set up by easyCMS Studio</description>
+    <icon>fa fa-th-large</icon>
+    <class></class>
+    <type>easycms-menuwall</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>60</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="wall" type="text">
+            <title>Panels</title>
+            <helpText>Set by easyCMS Studio: where each panel, heading and label goes.</helpText>
+            <default></default>
+        </property>
+        <property id="designWidth" type="number">
+            <title>Width (px)</title>
+            <default>1920</default>
+        </property>
+        <property id="designHeight" type="number">
+            <title>Height (px)</title>
+            <default>1080</default>
+        </property>
+        <property id="title" type="text">
+            <title>Heading across the top</title>
+            <default></default>
+        </property>
+        <property id="panelStyle" type="dropdown" mode="single">
+            <title>Panels</title>
+            <default>glass</default>
+            <options>
+                <option name="glass">See-through</option>
+                <option name="solid">Solid</option>
+                <option name="none">None</option>
+            </options>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>oswald</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="barColor" type="color">
+            <title>Heading bar colour</title>
+            <default>#F2C14E</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <default>60</default>
+        </property>
+        <property id="logo1" type="mediaSelector">
+            <title>Logo 1</title>
+        </property>
+        <property id="logo2" type="mediaSelector">
+            <title>Logo 2</title>
+        </property>
+        <property id="logo3" type="mediaSelector">
+            <title>Logo 3</title>
+        </property>
+        <property id="logo4" type="mediaSelector">
+            <title>Logo 4</title>
+        </property>
+        <property id="logo5" type="mediaSelector">
+            <title>Logo 5</title>
+        </property>
+        <property id="logo6" type="mediaSelector">
+            <title>Logo 6</title>
+        </property>
+        <property id="logo7" type="mediaSelector">
+            <title>Logo 7</title>
+        </property>
+        <property id="logo8" type="mediaSelector">
+            <title>Logo 8</title>
+        </property>
+        <property id="logo9" type="mediaSelector">
+            <title>Logo 9</title>
+        </property>
+        <property id="logo10" type="mediaSelector">
+            <title>Logo 10</title>
+        </property>
+        <property id="logo11" type="mediaSelector">
+            <title>Logo 11</title>
+        </property>
+        <property id="logo12" type="mediaSelector">
+            <title>Logo 12</title>
+        </property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="wall" id="wall"></div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="quicksand"] { --display-font: "easyCMS Quicksand", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.wall { position: relative; width: 100%; height: 100%; }
+.panel, .head { position: absolute; }
+.panel { border-radius: calc(var(--row) * .35); overflow: hidden; }
+.glass .panel { background: color-mix(in srgb, {{textColor}} 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, {{textColor}} 16%, transparent); }
+.solid .panel { background: color-mix(in srgb, {{backgroundColor}} 82%, {{textColor}}); }
+.bar { position: absolute; left: 0; right: 0; top: 0; background: {{barColor}}; display: flex; align-items: center; gap: calc(var(--row) * .4); padding: 0 calc(var(--row) * .5); }
+.bar img { height: 80%; max-width: 40%; object-fit: contain; flex: none; }
+.bar span, .head { font-family: var(--display-font); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: .03em; }
+.bar span { font-size: calc(var(--row) * .82 * var(--s)); min-width: 0; }
+.label { position: absolute; font-size: calc(var(--row) * .5 * var(--s)); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .78; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+.head { display: flex; align-items: center; font-size: calc(var(--head) * .62 * var(--s)); }
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+var p = properties;
+var W = parseFloat(p.designWidth) || 1920, H = parseFloat(p.designHeight) || 1080;
+document.documentElement.style.width = W + 'px';
+document.documentElement.style.height = H + 'px';
+document.body.style.width = W + 'px';
+document.body.style.height = H + 'px';
+document.body.setAttribute('data-font', p.displayFont || 'oswald');
+document.body.style.setProperty('--s', (parseFloat(p.textScale) || 100) / 100);
+if (p.backgroundImage) {
+  var easycmsTint = parseFloat(p.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + p.backgroundImage + '")').prependTo('body');
+}
+// Text on the heading bar: dark on a light bar, white on a dark one.
+var onBar = (function (hex) {
+  var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return '#1A1033';
+  var n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1A1033' : '#FFFFFF';
+})(p.barColor);
+var wall = {};
+try { wall = JSON.parse(p.wall || '{}'); } catch (e) { wall = {}; }
+var $w = $(target).find('#wall').addClass(p.panelStyle || 'glass');
+document.body.style.setProperty('--row', (wall.row || 40) + 'px');
+var px = function (n) { return Math.round(n) + 'px'; };
+if (wall.header && p.title) {
+  document.body.style.setProperty('--head', wall.header.h + 'px');
+  $('<div class="head">').text(p.title).css({ left: px(wall.header.x), top: px(wall.header.y), width: px(wall.header.w), height: px(wall.header.h) }).appendTo($w);
+}
+(wall.panels || []).forEach(function (pn) {
+  var $p = $('<div class="panel">').css({ left: px(pn.x), top: px(pn.y), width: px(pn.w), height: px(pn.h) }).appendTo($w);
+  var $bar = $('<div class="bar">').css({ height: px(pn.barH), color: onBar }).appendTo($p);
+  var logo = pn.logo ? p['logo' + pn.logo] : null;
+  if (logo) $('<img alt="">').attr('src', logo).appendTo($bar);
+  $('<span>').text(pn.name).appendTo($bar);
+  (pn.sections || []).forEach(function (s) {
+    if (!s.label || !s.labelH) return;
+    $('<div class="label">').text(s.label).css({ left: px(s.x - pn.x), top: px(s.labelY - pn.y), width: px(s.w), height: px(s.labelH) }).appendTo($p);
+  });
+});
+// A long name shrinks to fit its bar (down to 60 %) rather than being cut off.
+var easycmsFit = function () {
+  $w.find('.bar span, .head').each(function () {
+    var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), min = size * 0.6, n = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && size > min && n++ < 20) { size *= 0.94; el.style.fontSize = size + 'px'; }
+  });
+};
+easycmsFit();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(easycmsFit);
+// Drawn at the layout's own size: the scaler keeps it 1:1.
+properties.widgetDesignWidth = W;
+properties.widgetDesignHeight = H;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

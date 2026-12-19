@@ -1,0 +1,265 @@
+<?xml version="1.0"?>
+<!--
+  easyCMS Timetable: today's classes, events, lessons or services, one line
+  each ("time | what | where"). On the player's clock, finished items fade
+  and the current and next one are tagged. Used by easyCMS Studio's
+  "Timetable" design and available in the Layout Editor toolbox under easyCMS.
+  Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
+  Designed at 1920 × 1080 and scaled to its region.
+-->
+<module>
+    <id>easycms-timetable</id>
+    <name>easyCMS Timetable</name>
+    <author>easyCMS</author>
+    <description>Today's classes, events or lessons, with what is on now and next</description>
+    <icon>fa fa-list-alt</icon>
+    <class></class>
+    <type>easycms-timetable</type>
+    <group id="easycms" icon="fa fa-star">easyCMS</group>
+    <dataType></dataType>
+    <schemaVersion>2</schemaVersion>
+    <assignable>1</assignable>
+    <regionSpecific>1</regionSpecific>
+    <renderAs>html</renderAs>
+    <defaultDuration>15</defaultDuration>
+    <startWidth>960</startWidth>
+    <startHeight>540</startHeight>
+    <settings></settings>
+    <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+        <property id="title" type="text">
+            <title>Heading</title>
+            <default>Today's classes</default>
+        </property>
+        <property id="items" type="textArea">
+            <title>Items</title>
+            <helpText>One line each: time | what | where. A time can be a range, for example 9:00 – 10:30.</helpText>
+            <default>7:00 | Spin | Studio 1
+12:15 | Express circuits | Studio 2
+18:00 – 19:00 | Yoga | Studio 1
+19:15 | HIIT | Studio 2</default>
+        </property>
+        <property id="note" type="text">
+            <title>Line below</title>
+            <default></default>
+        </property>
+        <property id="showClock" type="checkbox">
+            <title>Show the time</title>
+            <default>1</default>
+        </property>
+        <property id="nowLabel" type="text">
+            <title>"Now" tag</title>
+            <default>Now</default>
+        </property>
+        <property id="nextLabel" type="text">
+            <title>"Next" tag</title>
+            <default>Next</default>
+        </property>
+        <property id="displayFont" type="dropdown" mode="single">
+            <title>Heading font</title>
+            <default>quicksand</default>
+            <options>
+                <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                <option name="nunito">Nunito Sans (clean)</option>
+                <option name="playfair">Playfair Display (elegant serif)</option>
+                <option name="oswald">Oswald (bold, condensed)</option>
+                <option name="caveat">Caveat (handwritten)</option>
+            </options>
+        </property>
+        <property id="textScale" type="number">
+            <title>Text size (%)</title>
+            <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+            <default>100</default>
+        </property>
+        <property id="backgroundColor" type="color">
+            <title>Background colour</title>
+            <default>#1A1033</default>
+        </property>
+        <property id="accentColor" type="color">
+            <title>Heading and tag colour</title>
+            <default>#F2C14E</default>
+        </property>
+        <property id="textColor" type="color">
+            <title>Text colour</title>
+            <default>#FFFFFF</default>
+        </property>
+        <property id="backgroundImage" type="mediaSelector">
+            <title>Background photo</title>
+            <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+        </property>
+        <property id="overlay" type="number">
+            <title>Tint over the photo (%)</title>
+            <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+            <default>60</default>
+        </property>
+        <property id="clock" type="text"><title>Clock: 12 or 24</title><helpText>Set by easyCMS Studio from Settings: 12 for 2:30 PM, 24 for 14:30, empty for this design's own way</helpText><default></default></property>
+    </properties>
+    <preview></preview>
+    <stencil>
+        <width id="width">1920</width>
+        <height id="height">1080</height>
+        <twig><![CDATA[
+<div class="timetable">
+  <div class="head"><div class="title">{{title}}</div>{% if showClock %}<div class="clock"></div>{% endif %}</div>
+  <div class="rows" data-rows="{{items}}"></div>
+  {% if note %}<div class="note">{{note}}</div>{% endif %}
+</div>
+        ]]></twig>
+        <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.timetable { width: 1920px; height: 1080px; padding: 90px 140px; display: flex; flex-direction: column; gap: 26px; overflow: hidden; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; margin-bottom: 14px; }
+.title { font-family: var(--display-font); font-weight: 700; font-size: calc(110px * var(--s)); line-height: 1; color: {{accentColor}}; white-space: nowrap; overflow: hidden; }
+.clock { font-size: calc(70px * var(--s)); font-weight: 800; opacity: .8; font-variant-numeric: tabular-nums; }
+.rows { display: flex; flex-direction: column; gap: 22px; }
+.row { display: grid; grid-template-columns: calc(330px * var(--s)) minmax(0, 1fr) auto; align-items: center; column-gap: 40px; font-size: calc(58px * var(--s)); padding-bottom: 20px; border-bottom: 4px solid rgba(128,128,128,.25); }
+.rows.has-ranges .row { grid-template-columns: calc(450px * var(--s)) minmax(0, 1fr) auto; }
+.when { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.what { font-family: var(--display-font); font-weight: 700; display: flex; align-items: center; gap: 24px; min-width: 0; }
+.what span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.where { opacity: .75; text-align: right; }
+.tag { display: none; font-family: "easyCMS Nunito Sans", sans-serif; font-size: .55em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: .2em .6em; border-radius: 999px; background: {{accentColor}}; color: {{backgroundColor}}; }
+.row.is-now .tag, .row.is-next .tag { display: inline-block; }
+.row.is-next .tag { background: transparent; color: {{accentColor}}; box-shadow: inset 0 0 0 4px {{accentColor}}; }
+.row.is-past { opacity: .4; }
+.note { margin-top: auto; font-size: calc(42px * var(--s)); opacity: .75; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .timetable { width: 1080px; height: 1920px; padding: 110px 80px; }
+.portrait .head { flex-direction: column; align-items: flex-start; gap: 10px; }
+.portrait .title { font-size: calc(100px * var(--s)); white-space: normal; }
+.portrait .row, .portrait .rows.has-ranges .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+.portrait .when { grid-column: 1 / -1; font-size: .8em; opacity: .85; }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+        ]]></style>
+    </stencil>
+    <onRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920.
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  return fit;
+};
+var fit = easycmsStyle(properties, '.timetable', '.title');
+// One line per item: "time | what | where". The time is "9:00" or
+// "9:00 – 10:30". On the player's clock, items that are over fade, the
+// one running now and the next one get a tag. A line whose time is not a
+// time (for example "Sunday") is shown as it is, without tags.
+var $rows = $(target).find('.rows');
+var raw = String(properties.items || $rows.attr('data-rows') || '');
+var minutes = function (s) {
+  var m = /^\s*(\d{1,2})\s*[:.h]\s*(\d{2})\s*$/.exec(s || '');
+  return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+};
+var items = [];
+$rows.empty();
+raw.split(/\r?\n/).forEach(function (line) {
+  if (!line.trim()) return;
+  var parts = line.split('|');
+  var when = (parts[0] || '').trim();
+  var range = when.split(/\s*[–—-]\s*|\s+to\s+/);
+  var $row = $('<div class="row">');
+  $('<span class="when">').text(when).appendTo($row);
+  var $what = $('<span class="what">').appendTo($row);
+  var $tag = $('<span class="tag">').appendTo($what);
+  $('<span>').text((parts[1] || '').trim()).appendTo($what);
+  $('<span class="where">').text(parts.slice(2).join('|').trim()).appendTo($row);
+  $rows.append($row);
+  items.push({ $row: $row, $tag: $tag, start: minutes(range[0]), end: range.length > 1 ? minutes(range[1]) : null });
+});
+// Ranges ("9:00 – 10:30") need a wider time column.
+if (items.some(function (it) { return it.end !== null; })) $rows.addClass('has-ranges');
+var timed = items.filter(function (it) { return it.start !== null; });
+timed.forEach(function (it, i) {
+  // No end time: it runs until the next item starts, or for an hour.
+  if (it.end === null) it.end = timed[i + 1] && timed[i + 1].start > it.start ? timed[i + 1].start : it.start + 60;
+  if (it.end <= it.start) it.end += 24 * 60; // past midnight
+});
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+var hm = function (m) {
+  m = ((m % 1440) + 1440) % 1440;
+  var h = Math.floor(m / 60), c = String(properties.clock);
+  if (c === '12') return (h % 12 || 12) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM');
+  return (c === '24' ? pad(h) : h) + ':' + pad(m % 60);
+};
+var update = function () {
+  var d = new Date();
+  var now = d.getHours() * 60 + d.getMinutes();
+  $(target).find('.clock').text(hm(now));
+  var nextFound = false;
+  items.forEach(function (it) {
+    var state = '';
+    if (it.start !== null) {
+      if (now >= it.end) state = 'past';
+      else if (now >= it.start) state = 'now';
+      else if (!nextFound) { state = 'next'; nextFound = true; }
+    }
+    it.$row.attr('class', 'row' + (state ? ' is-' + state : '')).show();
+    it.$tag.text(state === 'now' ? (properties.nowLabel || 'Now') : state === 'next' ? (properties.nextLabel || 'Next') : '');
+  });
+  // Too many to fit: the ones that are over go first, then the text shrinks.
+  var box = $(target).find('.timetable')[0];
+  document.body.style.setProperty('--s', (parseFloat(properties.textScale) || 100) / 100);
+  var past = items.filter(function (it) { return it.$row.hasClass('is-past'); });
+  while (box.scrollHeight > box.clientHeight + 2 && past.length) past.shift().$row.hide();
+  fit();
+};
+update();
+setInterval(update, 30000);
+// A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
+// drawn here and centres it, and the background colour fills the rest, instead of cropping.
+var easycmsTall = document.documentElement.classList.contains('portrait');
+properties.widgetDesignWidth = easycmsTall ? 1080 : 1920;
+properties.widgetDesignHeight = easycmsTall ? 1920 : 1080;
+$(target).xiboLayoutScaler(properties);
+    ]]></onRender>
+    <assets>
+        <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+        <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+        <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+        <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+    </assets>
+</module>

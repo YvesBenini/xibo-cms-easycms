@@ -1,0 +1,1190 @@
+<!--
+  easyCMS Studio menu designs: three templates for the "Menu Board: Products"
+  widget, matching the designs customers pick in easyCMS Studio
+  (app.myeasycms.com/studio/designs/).
+
+    easycms_studio_menu         Menu board: one part of the menu, large and clear
+    easycms_studio_menu_photo   Menu with photo: a dish photo beside the prices
+    easycms_studio_specials     Today's specials: a few dishes, centred
+    easycms_studio_menu_list    Big menu: one category as a compact list, on a
+                                transparent background, inside a panel that the
+                                easycms-menuwall widget draws behind it
+
+  Every menu screen reads the customer's one menu board ("My menu") and shows
+  one category of it, so a price changed once updates every screen.
+
+  Deploy next to easycms-menu-board.xml in custom/modules/templates/ (see
+  xibo/README.md). Designed at 1920 × 1080, or 1080 × 1920 on a portrait
+  screen, and scaled to the region. Fonts:
+  Quicksand and Nunito Sans ship as assets (custom/modules/assets/), so players
+  download them with the design and need no fonts set up in the CMS.
+-->
+<templates>
+    <template>
+        <id>easycms_studio_menu</id>
+        <type>static</type>
+        <dataType>product</dataType>
+        <title>easyCMS Studio: Menu board</title>
+        <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+            <property id="heading" type="text">
+                <title>Heading</title>
+                <helpText>Usually the category shown, for example Mains.</helpText>
+                <default>Menu</default>
+            </property>
+            <property id="footerText" type="text">
+                <title>Footer line</title>
+                <default>All prices include VAT</default>
+            </property>
+            <property id="showDescription" type="checkbox">
+                <title>Show descriptions</title>
+                <default>0</default>
+            </property>
+            <property id="currencySymbol" type="text">
+                <title>Currency symbol</title>
+                <default>€</default>
+            </property>
+            <property id="currencyPosition" type="dropdown" mode="single">
+                <title>Symbol position</title>
+                <default>before</default>
+                <options>
+                    <option name="before">Before the amount (€14.50)</option>
+                    <option name="after">After the amount (14.50 €)</option>
+                </options>
+            </property>
+            <property id="decimalSeparator" type="dropdown" mode="single">
+                <title>Decimal separator</title>
+                <default>.</default>
+                <options>
+                    <option name=".">Point (14.50)</option>
+                    <option name=",">Comma (14,50)</option>
+                </options>
+            </property>
+            <property id="soldOutText" type="text">
+                <title>Sold out label</title>
+                <default>Sold out</default>
+            </property>
+            <property id="pageDuration" type="number">
+                <title>Seconds per page</title>
+                <helpText>When the category does not fit on one screen.</helpText>
+                <default>12</default>
+            </property>
+            <property id="displayFont" type="dropdown" mode="single">
+                <title>Heading font</title>
+                <default>quicksand</default>
+                <options>
+                    <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                    <option name="nunito">Nunito Sans (clean)</option>
+                    <option name="playfair">Playfair Display (elegant serif)</option>
+                    <option name="oswald">Oswald (bold, condensed)</option>
+                    <option name="caveat">Caveat (handwritten)</option>
+                </options>
+            </property>
+            <property id="textScale" type="number">
+                <title>Text size (%)</title>
+                <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+                <default>100</default>
+            </property>
+            <property id="backgroundColor" type="color">
+                <title>Background colour</title>
+                <default>#1A1033</default>
+            </property>
+            <property id="headingColor" type="color">
+                <title>Heading colour</title>
+                <default>#F2C14E</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Accent colour</title>
+                <default>#C4308F</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="backgroundImage" type="mediaSelector">
+                <title>Background photo</title>
+                <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+            </property>
+            <property id="overlay" type="number">
+                <title>Tint over the photo (%)</title>
+                <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+                <default>60</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <hbs><![CDATA[
+<div class="item{{#unless availability}} is-unavailable{{/unless}}"><span class="x-opts" hidden>{{#each productOptions}}<i data-n="{{name}}" data-v="{{value}}"></i>{{/each}}</span>
+  <div class="line"><span class="name">{{name}}</span><span class="soldout"></span><span class="price" data-price="{{price}}">{{price}}</span></div>
+  {{#if description}}<div class="desc">{{description}}</div>{{/if}}
+</div>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="board">
+  <div class="heading">{{heading}}</div>
+  <div class="rule"></div>
+  <div class="pages"></div>
+  {% if footerText %}<div class="foot">{{footerText}}</div>{% endif %}
+</div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.board { width: 1920px; height: 1080px; padding: 96px 124px 72px; display: flex; flex-direction: column; }
+.heading { font-family: var(--display-font); font-weight: 700; font-size: calc(119px * var(--s)); line-height: 1; color: {{headingColor}}; }
+.rule { width: 230px; height: 8px; border-radius: 8px; background: {{accentColor}}; margin: 30px 0 40px; }
+.pages { flex: 1; min-height: 0; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 30px; opacity: 0; transition: opacity .6s ease; }
+.page.is-active { opacity: 1; }
+.item { border-bottom: 5px dotted rgba(255,255,255,.3); padding-bottom: 18px; }
+.line { display: flex; align-items: baseline; gap: 38px; font-size: calc(63px * var(--s)); line-height: 1.15; }
+.name { flex: 1; min-width: 0; }
+.price { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desc { font-size: calc(36px * var(--s)); opacity: .75; margin-top: 6px; }
+.hide-desc .desc { display: none; }
+.soldout { display: none; font-size: calc(30px * var(--s)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: {{accentColor}}; color: #fff; padding: 6px 18px; border-radius: 999px; align-self: center; }
+.is-unavailable .name, .is-unavailable .price, .is-unavailable .desc { opacity: .45; }
+.is-unavailable .price { text-decoration: line-through; }
+.is-unavailable .soldout { display: inline-block; }
+.foot { padding-top: 26px; font-size: calc(35px * var(--s)); opacity: .65; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .board { width: 1080px; height: 1920px; padding: 120px 80px 80px; }
+.portrait .heading { font-size: calc(110px * var(--s)); }
+.portrait .line { font-size: calc(58px * var(--s)); gap: 28px; }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+            
+/* Dish extras (easycmsDishes): sizes, labels, dish of the day, promotions. */
+.x-hide { display: none !important; }
+.x-star { color: {{accentColor}}; }
+.x-tags { font-size: .7em; vertical-align: middle; letter-spacing: .08em; }
+.x-promo { display: inline-block; font-size: .5em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; background: {{accentColor}}; color: #fff; padding: .2em .7em; border-radius: 999px; }
+.x-was { opacity: .55; text-decoration: line-through; font-weight: 600; margin-right: .3em; }
+.x-sizes { display: flex; flex-wrap: wrap; gap: .2em 1.2em; font-size: calc(40px * var(--s)); margin-top: 6px; }
+.x-size-l { opacity: .75; }
+.x-sizes-inline { white-space: nowrap; }
+.x-sizes-inline .x-size-l { font-size: .8em; }
+]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920
+// (before the pages are measured, so a tall screen fits more per page).
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, null, '.heading');
+var p = properties;
+var $t = $(target);
+var formatPrice = function (raw) {
+  var n = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(n)) return raw;
+  var s = n.toFixed(2);
+  if (p.decimalSeparator === ',') s = s.replace('.', ',');
+  var sym = p.currencySymbol || '';
+  if (!sym) return s;
+  return p.currencyPosition === 'after' ? s + ' ' + sym : sym + s;
+};
+// easyCMS dish extras (xibo/studio/menus.js): sizes, labels, dish of the day and
+// promotions ride in product options; "~" options are settings, read on the
+// screen's own clock with the same rules as menus.js isOn(). Keep both in step.
+var easycmsYmd = function (d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+var easycmsRule = function (text) {
+  var r = {}, extra = {};
+  String(text || '').split('&').forEach(function (part) {
+    var at = part.indexOf('='); if (at < 1) return;
+    var k = part.slice(0, at), v = part.slice(at + 1);
+    try { v = decodeURIComponent(v); } catch (e) {}
+    if (k === 'd') r.days = v.split(',').map(Number); else if (k === 'f') r.from = v; else if (k === 't') r.to = v; else if (k === 'h') r.hours = v; else extra[k] = v;
+  });
+  r.extra = extra;
+  return r;
+};
+var easycmsIsOn = function (r, now) {
+  if (!r) return false;
+  var day = easycmsYmd(now);
+  if (r.from && day < r.from) return false;
+  if (r.to && day > r.to) return false;
+  if (r.days && r.days.length && r.days.indexOf(now.getDay()) < 0) return false;
+  var m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(r.hours || '');
+  if (m) {
+    var t = now.getHours() * 60 + now.getMinutes(), a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+    if (a <= b ? (t < a || t >= b) : (t < a && t >= b)) return false;
+  }
+  return true;
+};
+var EASYCMS_TAGS = { 'new': '✨', house: '\uD83D\uDC68\u200D\uD83C\uDF73', veg: '🌱', vegan: '🌿', spicy: '🌶️', glutenfree: 'GF', halal: '☪️' };
+var easycmsDishes = function ($root, mode, onlySpecials) {
+  var now = new Date(), anySpecial = false;
+  var $all = $root.find('.item');
+  $all.each(function () {
+    var $it = $(this), sizes = [], tags = [], special = null, promo = null;
+    $it.find('.x-opts i').each(function () {
+      var n = $(this).attr('data-n') || '', v = parseFloat($(this).attr('data-v'));
+      if (n.charAt(0) !== '~') sizes.push({ l: n, p: v });
+      else if (n.indexOf('~tags:') === 0) tags = n.slice(6).split(',');
+      else if (n.indexOf('~special') === 0) special = easycmsRule(n.slice(9));
+      else if (n.indexOf('~promo') === 0) { promo = easycmsRule(n.slice(7)); promo.price = promo.extra.np ? null : v; promo.label = promo.extra.l || ''; }
+    });
+    $it.find('.x-opts').remove();
+    if (special) { anySpecial = true; $it.attr('data-special', easycmsIsOn(special, now) ? 'on' : 'off'); }
+    var $name = $it.find('.name').first(), $price = $it.find('.price').first();
+    if (special && easycmsIsOn(special, now) && !onlySpecials) { $it.addClass('is-special'); $name.prepend('<span class="x-star">★</span> '); }
+    var icons = tags.map(function (t) { return EASYCMS_TAGS[t] || ''; }).join(' ');
+    if (icons.trim()) $name.append(' <span class="x-tags">' + icons + '</span>');
+    sizes.sort(function (a, b) { return a.p - b.p; });
+    var base = parseFloat($price.attr('data-price'));
+    if (promo && easycmsIsOn(promo, now)) {
+      $it.addClass('is-promo');
+      if (promo.price !== null && !isNaN(promo.price)) { $price.before('<span class="x-was price" data-price="' + $price.attr('data-price') + '"></span> '); $price.attr('data-price', promo.price); base = promo.price; }
+      if (promo.label) $name.append(' <span class="x-promo">' + $('<span>').text(promo.label).html() + '</span>');
+    }
+    if (sizes.length) {
+      if (!$it.hasClass('is-promo')) $price.addClass('x-hide');
+      var html = sizes.map(function (s) { return '<span class="x-size"><span class="x-size-l">' + $('<span>').text(s.l).html() + '</span> <span class="price" data-price="' + s.p + '"></span></span>'; }).join(mode === 'inline' ? ' / ' : '');
+      if (mode === 'inline') $price.after('<span class="x-sizes-inline">' + html + '</span>');
+      else ($it.find('.line, .sub').first().length ? $it.find('.line, .sub').first() : $name).after('<div class="x-sizes">' + html + '</div>');
+    }
+  });
+  // Today's specials: once any dish is marked as a dish of the day, only the ones on today show.
+  if (onlySpecials && anySpecial) {
+    var $on = $all.filter('[data-special="on"]');
+    if ($on.length) $all.not($on).remove();
+  }
+};
+easycmsDishes($t, 'lines', false);
+$t.find('.price').each(function () { $(this).text(formatPrice($(this).attr('data-price'))); });
+$t.find('.soldout').text(p.soldOutText || 'Sold out');
+var flag = function (v) { return v === 1 || v === '1' || v === true; };
+$t.find('.board').toggleClass('hide-desc', !flag(p.showDescription));
+
+// Pages: fill by height, so long categories rotate instead of overflowing.
+// The editor may run this more than once; collect items from last time's pages.
+var $pages = $t.find('.pages');
+var $items = $t.find('#content > .item');
+if ($items.length === 0) $items = $pages.find('.item');
+$items = $items.detach();
+$pages.empty();
+var maxH = $pages[0].clientHeight;
+var newPage = function () { var $pg = $('<div class="page">'); $pages.append($pg); return $pg; };
+var $page = newPage();
+$items.each(function () {
+  $page.append(this);
+  if ($page.children().length > 1 && maxH > 100 && $page[0].scrollHeight > maxH + 2) {
+    $(this).detach();
+    $page = newPage();
+    $page.append(this);
+  }
+});
+$pages.children().first().addClass('is-active');
+var pageCount = $pages.children().length;
+if (pageCount > 1) {
+  var current = 0;
+  if (window.easycmsStudioMenuTimer) clearInterval(window.easycmsStudioMenuTimer);
+  window.easycmsStudioMenuTimer = setInterval(function () {
+    current = (current + 1) % pageCount;
+    $pages.children().removeClass('is-active').eq(current).addClass('is-active');
+  }, (parseInt(p.pageDuration, 10) || 12) * 1000);
+}
+// The scaler sizes a template to its design (1920 × 1080); a portrait one is 1080 × 1920.
+if (document.documentElement.classList.contains('portrait')) { properties.widgetDesignWidth = 1080; properties.widgetDesignHeight = 1920; }
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+            <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+            <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+            <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+        </assets>
+    </template>
+
+    <template>
+        <id>easycms_studio_menu_photo</id>
+        <type>static</type>
+        <dataType>product</dataType>
+        <title>easyCMS Studio: Menu with photo</title>
+        <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+            <property id="heading" type="text">
+                <title>Heading</title>
+                <default>Menu</default>
+            </property>
+            <property id="featureImage" type="mediaSelector">
+                <title>Photo</title>
+                <helpText>A dish photo from the Library, shown on the left.</helpText>
+            </property>
+            <property id="showDescription" type="checkbox">
+                <title>Show descriptions</title>
+                <default>0</default>
+            </property>
+            <property id="currencySymbol" type="text">
+                <title>Currency symbol</title>
+                <default>€</default>
+            </property>
+            <property id="currencyPosition" type="dropdown" mode="single">
+                <title>Symbol position</title>
+                <default>before</default>
+                <options>
+                    <option name="before">Before the amount (€14.50)</option>
+                    <option name="after">After the amount (14.50 €)</option>
+                </options>
+            </property>
+            <property id="decimalSeparator" type="dropdown" mode="single">
+                <title>Decimal separator</title>
+                <default>.</default>
+                <options>
+                    <option name=".">Point (14.50)</option>
+                    <option name=",">Comma (14,50)</option>
+                </options>
+            </property>
+            <property id="soldOutText" type="text">
+                <title>Sold out label</title>
+                <default>Sold out</default>
+            </property>
+            <property id="pageDuration" type="number">
+                <title>Seconds per page</title>
+                <default>12</default>
+            </property>
+            <property id="displayFont" type="dropdown" mode="single">
+                <title>Heading font</title>
+                <default>quicksand</default>
+                <options>
+                    <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                    <option name="nunito">Nunito Sans (clean)</option>
+                    <option name="playfair">Playfair Display (elegant serif)</option>
+                    <option name="oswald">Oswald (bold, condensed)</option>
+                    <option name="caveat">Caveat (handwritten)</option>
+                </options>
+            </property>
+            <property id="textScale" type="number">
+                <title>Text size (%)</title>
+                <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+                <default>100</default>
+            </property>
+            <property id="backgroundColor" type="color">
+                <title>Background colour</title>
+                <default>#241333</default>
+            </property>
+            <property id="headingColor" type="color">
+                <title>Heading colour</title>
+                <default>#F2C14E</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Accent colour</title>
+                <default>#C4308F</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="backgroundImage" type="mediaSelector">
+                <title>Background photo</title>
+                <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+            </property>
+            <property id="overlay" type="number">
+                <title>Tint over the photo (%)</title>
+                <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+                <default>60</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <hbs><![CDATA[
+<div class="item{{#unless availability}} is-unavailable{{/unless}}"><span class="x-opts" hidden>{{#each productOptions}}<i data-n="{{name}}" data-v="{{value}}"></i>{{/each}}</span>
+  <div class="line"><span class="name">{{name}}</span><span class="soldout"></span><span class="price" data-price="{{price}}">{{price}}</span></div>
+  {{#if description}}<div class="desc">{{description}}</div>{{/if}}
+</div>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="board">
+  <div class="photo">{% if featureImage %}<img alt="">{% else %}<span class="photo-empty"></span>{% endif %}</div>
+  <div class="list">
+    <div class="heading">{{heading}}</div>
+    <div class="pages"></div>
+  </div>
+</div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.board { width: 1920px; height: 1080px; display: grid; grid-template-columns: 845px 1075px; }
+.photo { position: relative; overflow: hidden; background: #3A1B2E; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-empty { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #F1C27D 0 22%, #C8553D 23% 30%, #3A1B2E 31%); }
+.list { padding: 96px 96px 72px; display: flex; flex-direction: column; min-height: 0; }
+.heading { font-family: var(--display-font); font-weight: 700; font-size: calc(107px * var(--s)); line-height: 1; color: {{headingColor}}; margin-bottom: 44px; }
+.pages { flex: 1; min-height: 0; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 28px; opacity: 0; transition: opacity .6s ease; }
+.page.is-active { opacity: 1; }
+.item { border-bottom: 5px dotted rgba(255,255,255,.3); padding-bottom: 17px; }
+.line { display: flex; align-items: baseline; gap: 32px; font-size: calc(58px * var(--s)); line-height: 1.15; }
+.name { flex: 1; min-width: 0; }
+.price { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desc { font-size: calc(34px * var(--s)); opacity: .75; margin-top: 6px; }
+.hide-desc .desc { display: none; }
+.soldout { display: none; font-size: calc(28px * var(--s)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: {{accentColor}}; color: #fff; padding: 6px 16px; border-radius: 999px; align-self: center; }
+.is-unavailable .name, .is-unavailable .price, .is-unavailable .desc { opacity: .45; }
+.is-unavailable .price { text-decoration: line-through; }
+.is-unavailable .soldout { display: inline-block; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .board { width: 1080px; height: 1920px; grid-template-columns: 1080px; grid-template-rows: 760px 1160px; }
+.portrait .list { padding: 70px 80px; }
+.portrait .heading { font-size: calc(100px * var(--s)); margin-bottom: 36px; }
+.portrait .line { font-size: calc(56px * var(--s)); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+            
+/* Dish extras (easycmsDishes): sizes, labels, dish of the day, promotions. */
+.x-hide { display: none !important; }
+.x-star { color: {{accentColor}}; }
+.x-tags { font-size: .7em; vertical-align: middle; letter-spacing: .08em; }
+.x-promo { display: inline-block; font-size: .5em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; background: {{accentColor}}; color: #fff; padding: .2em .7em; border-radius: 999px; }
+.x-was { opacity: .55; text-decoration: line-through; font-weight: 600; margin-right: .3em; }
+.x-sizes { display: flex; flex-wrap: wrap; gap: .2em 1.2em; font-size: calc(40px * var(--s)); margin-top: 6px; }
+.x-size-l { opacity: .75; }
+.x-sizes-inline { white-space: nowrap; }
+.x-sizes-inline .x-size-l { font-size: .8em; }
+]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920
+// (before the pages are measured, so a tall screen fits more per page).
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, null, '.heading');
+var p = properties;
+var $t = $(target);
+// A mediaSelector arrives here as a ready-signed URL (in Twig it is only an id).
+if (p.featureImage) $t.find('.photo img').attr('src', p.featureImage);
+var formatPrice = function (raw) {
+  var n = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(n)) return raw;
+  var s = n.toFixed(2);
+  if (p.decimalSeparator === ',') s = s.replace('.', ',');
+  var sym = p.currencySymbol || '';
+  if (!sym) return s;
+  return p.currencyPosition === 'after' ? s + ' ' + sym : sym + s;
+};
+// easyCMS dish extras (xibo/studio/menus.js): sizes, labels, dish of the day and
+// promotions ride in product options; "~" options are settings, read on the
+// screen's own clock with the same rules as menus.js isOn(). Keep both in step.
+var easycmsYmd = function (d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+var easycmsRule = function (text) {
+  var r = {}, extra = {};
+  String(text || '').split('&').forEach(function (part) {
+    var at = part.indexOf('='); if (at < 1) return;
+    var k = part.slice(0, at), v = part.slice(at + 1);
+    try { v = decodeURIComponent(v); } catch (e) {}
+    if (k === 'd') r.days = v.split(',').map(Number); else if (k === 'f') r.from = v; else if (k === 't') r.to = v; else if (k === 'h') r.hours = v; else extra[k] = v;
+  });
+  r.extra = extra;
+  return r;
+};
+var easycmsIsOn = function (r, now) {
+  if (!r) return false;
+  var day = easycmsYmd(now);
+  if (r.from && day < r.from) return false;
+  if (r.to && day > r.to) return false;
+  if (r.days && r.days.length && r.days.indexOf(now.getDay()) < 0) return false;
+  var m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(r.hours || '');
+  if (m) {
+    var t = now.getHours() * 60 + now.getMinutes(), a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+    if (a <= b ? (t < a || t >= b) : (t < a && t >= b)) return false;
+  }
+  return true;
+};
+var EASYCMS_TAGS = { 'new': '✨', house: '\uD83D\uDC68\u200D\uD83C\uDF73', veg: '🌱', vegan: '🌿', spicy: '🌶️', glutenfree: 'GF', halal: '☪️' };
+var easycmsDishes = function ($root, mode, onlySpecials) {
+  var now = new Date(), anySpecial = false;
+  var $all = $root.find('.item');
+  $all.each(function () {
+    var $it = $(this), sizes = [], tags = [], special = null, promo = null;
+    $it.find('.x-opts i').each(function () {
+      var n = $(this).attr('data-n') || '', v = parseFloat($(this).attr('data-v'));
+      if (n.charAt(0) !== '~') sizes.push({ l: n, p: v });
+      else if (n.indexOf('~tags:') === 0) tags = n.slice(6).split(',');
+      else if (n.indexOf('~special') === 0) special = easycmsRule(n.slice(9));
+      else if (n.indexOf('~promo') === 0) { promo = easycmsRule(n.slice(7)); promo.price = promo.extra.np ? null : v; promo.label = promo.extra.l || ''; }
+    });
+    $it.find('.x-opts').remove();
+    if (special) { anySpecial = true; $it.attr('data-special', easycmsIsOn(special, now) ? 'on' : 'off'); }
+    var $name = $it.find('.name').first(), $price = $it.find('.price').first();
+    if (special && easycmsIsOn(special, now) && !onlySpecials) { $it.addClass('is-special'); $name.prepend('<span class="x-star">★</span> '); }
+    var icons = tags.map(function (t) { return EASYCMS_TAGS[t] || ''; }).join(' ');
+    if (icons.trim()) $name.append(' <span class="x-tags">' + icons + '</span>');
+    sizes.sort(function (a, b) { return a.p - b.p; });
+    var base = parseFloat($price.attr('data-price'));
+    if (promo && easycmsIsOn(promo, now)) {
+      $it.addClass('is-promo');
+      if (promo.price !== null && !isNaN(promo.price)) { $price.before('<span class="x-was price" data-price="' + $price.attr('data-price') + '"></span> '); $price.attr('data-price', promo.price); base = promo.price; }
+      if (promo.label) $name.append(' <span class="x-promo">' + $('<span>').text(promo.label).html() + '</span>');
+    }
+    if (sizes.length) {
+      if (!$it.hasClass('is-promo')) $price.addClass('x-hide');
+      var html = sizes.map(function (s) { return '<span class="x-size"><span class="x-size-l">' + $('<span>').text(s.l).html() + '</span> <span class="price" data-price="' + s.p + '"></span></span>'; }).join(mode === 'inline' ? ' / ' : '');
+      if (mode === 'inline') $price.after('<span class="x-sizes-inline">' + html + '</span>');
+      else ($it.find('.line, .sub').first().length ? $it.find('.line, .sub').first() : $name).after('<div class="x-sizes">' + html + '</div>');
+    }
+  });
+  // Today's specials: once any dish is marked as a dish of the day, only the ones on today show.
+  if (onlySpecials && anySpecial) {
+    var $on = $all.filter('[data-special="on"]');
+    if ($on.length) $all.not($on).remove();
+  }
+};
+easycmsDishes($t, 'lines', false);
+$t.find('.price').each(function () { $(this).text(formatPrice($(this).attr('data-price'))); });
+$t.find('.soldout').text(p.soldOutText || 'Sold out');
+var flag = function (v) { return v === 1 || v === '1' || v === true; };
+$t.find('.board').toggleClass('hide-desc', !flag(p.showDescription));
+var $pages = $t.find('.pages');
+var $items = $t.find('#content > .item');
+if ($items.length === 0) $items = $pages.find('.item');
+$items = $items.detach();
+$pages.empty();
+var maxH = $pages[0].clientHeight;
+var newPage = function () { var $pg = $('<div class="page">'); $pages.append($pg); return $pg; };
+var $page = newPage();
+$items.each(function () {
+  $page.append(this);
+  if ($page.children().length > 1 && maxH > 100 && $page[0].scrollHeight > maxH + 2) {
+    $(this).detach();
+    $page = newPage();
+    $page.append(this);
+  }
+});
+$pages.children().first().addClass('is-active');
+var pageCount = $pages.children().length;
+if (pageCount > 1) {
+  var current = 0;
+  if (window.easycmsStudioPhotoTimer) clearInterval(window.easycmsStudioPhotoTimer);
+  window.easycmsStudioPhotoTimer = setInterval(function () {
+    current = (current + 1) % pageCount;
+    $pages.children().removeClass('is-active').eq(current).addClass('is-active');
+  }, (parseInt(p.pageDuration, 10) || 12) * 1000);
+}
+// The scaler sizes a template to its design (1920 × 1080); a portrait one is 1080 × 1920.
+if (document.documentElement.classList.contains('portrait')) { properties.widgetDesignWidth = 1080; properties.widgetDesignHeight = 1920; }
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+            <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+            <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+            <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+        </assets>
+    </template>
+
+    <template>
+        <id>easycms_studio_specials</id>
+        <type>static</type>
+        <dataType>product</dataType>
+        <title>easyCMS Studio: Today's specials</title>
+        <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+            <property id="heading" type="text">
+                <title>Heading</title>
+                <default>Today's specials</default>
+            </property>
+            <property id="currencySymbol" type="text">
+                <title>Currency symbol</title>
+                <default>€</default>
+            </property>
+            <property id="currencyPosition" type="dropdown" mode="single">
+                <title>Symbol position</title>
+                <default>before</default>
+                <options>
+                    <option name="before">Before the amount (€14.50)</option>
+                    <option name="after">After the amount (14.50 €)</option>
+                </options>
+            </property>
+            <property id="decimalSeparator" type="dropdown" mode="single">
+                <title>Decimal separator</title>
+                <default>.</default>
+                <options>
+                    <option name=".">Point (14.50)</option>
+                    <option name=",">Comma (14,50)</option>
+                </options>
+            </property>
+            <property id="pageDuration" type="number">
+                <title>Seconds per page</title>
+                <default>12</default>
+            </property>
+            <property id="displayFont" type="dropdown" mode="single">
+                <title>Heading font</title>
+                <default>quicksand</default>
+                <options>
+                    <option name="quicksand">Quicksand (rounded, easyCMS)</option>
+                    <option name="nunito">Nunito Sans (clean)</option>
+                    <option name="playfair">Playfair Display (elegant serif)</option>
+                    <option name="oswald">Oswald (bold, condensed)</option>
+                    <option name="caveat">Caveat (handwritten)</option>
+                </options>
+            </property>
+            <property id="textScale" type="number">
+                <title>Text size (%)</title>
+                <helpText>100 is the design's size. Long text shrinks by itself to fit.</helpText>
+                <default>100</default>
+            </property>
+            <property id="backgroundColor" type="color">
+                <title>Background colour</title>
+                <default>#12382C</default>
+            </property>
+            <property id="priceColor" type="color">
+                <title>Price colour</title>
+                <default>#F2C14E</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="backgroundImage" type="mediaSelector">
+                <title>Background photo</title>
+                <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
+            </property>
+            <property id="overlay" type="number">
+                <title>Tint over the photo (%)</title>
+                <helpText>How much of the background colour lies over the photo: 0 shows the photo as it is.</helpText>
+                <default>60</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">1920</width>
+            <height id="height">1080</height>
+            <hbs><![CDATA[
+<div class="item{{#unless availability}} is-unavailable{{/unless}}"><span class="x-opts" hidden>{{#each productOptions}}<i data-n="{{name}}" data-v="{{value}}"></i>{{/each}}</span>
+  <div class="name">{{name}}</div>
+  <div class="sub">{{#if description}}<span class="desc">{{description}}</span><span class="dot"> · </span>{{/if}}<span class="price" data-price="{{price}}">{{price}}</span></div>
+</div>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="board">
+  <div class="heading">{{heading}}</div>
+  <div class="pages"></div>
+</div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "easyCMS Playfair"; src: url("[[assetId=easycms-playfair]]") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "easyCMS Oswald"; src: url("[[assetId=easycms-oswald]]") format("truetype"); font-weight: 200 700; }
+@font-face { font-family: "easyCMS Caveat"; src: url("[[assetId=easycms-caveat]]") format("truetype"); font-weight: 400 700; }
+:root { --s: 1; --display-font: "easyCMS Quicksand", "easyCMS Nunito Sans", sans-serif; }
+body[data-font="nunito"] { --display-font: "easyCMS Nunito Sans", sans-serif; }
+body[data-font="playfair"] { --display-font: "easyCMS Playfair", Georgia, serif; }
+body[data-font="oswald"] { --display-font: "easyCMS Oswald", "Arial Narrow", sans-serif; }
+body[data-font="caveat"] { --display-font: "easyCMS Caveat", cursive; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.board { width: 1920px; height: 1080px; padding: 96px 134px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.heading { font-family: var(--display-font); font-weight: 700; font-size: calc(115px * var(--s)); line-height: 1; margin-bottom: 56px; }
+.pages { flex: 1; min-height: 0; width: 100%; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 46px; opacity: 0; transition: opacity .6s ease; }
+.page.is-active { opacity: 1; }
+.name { font-size: calc(69px * var(--s)); font-weight: 800; line-height: 1.1; }
+.sub { font-size: calc(46px * var(--s)); opacity: .9; margin-top: 8px; }
+.price { color: {{priceColor}}; font-weight: 800; }
+.is-unavailable { opacity: .4; }
+.is-unavailable .price { text-decoration: line-through; }
+/* Portrait (a screen taller than wide): the same design at 1080 × 1920. */
+.portrait, .portrait body { width: 1080px; height: 1920px; }
+.portrait .board { width: 1080px; height: 1920px; padding: 140px 80px; }
+.portrait .heading { font-size: calc(110px * var(--s)); }
+.portrait .name { font-size: calc(64px * var(--s)); }
+/* A background photo, tinted with the background colour so the words stay readable. */
+.easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
+.easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+            
+/* Dish extras (easycmsDishes): sizes, labels, dish of the day, promotions. */
+.x-hide { display: none !important; }
+.x-star { color: {{priceColor}}; }
+.x-tags { font-size: .7em; vertical-align: middle; letter-spacing: .08em; }
+.x-promo { display: inline-block; font-size: .5em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; background: {{priceColor}}; color: #fff; padding: .2em .7em; border-radius: 999px; }
+.x-was { opacity: .55; text-decoration: line-through; font-weight: 600; margin-right: .3em; }
+.x-sizes { display: flex; flex-wrap: wrap; gap: .2em 1.2em; font-size: calc(40px * var(--s)); margin-top: 6px; }
+.x-size-l { opacity: .75; }
+.x-sizes-inline { white-space: nowrap; }
+.x-sizes-inline .x-size-l { font-size: .8em; }
+]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+// A background photo (a mediaSelector is a ready-signed URL here), tinted with the background colour.
+if (properties.backgroundImage) {
+  var easycmsTint = parseFloat(properties.overlay);
+  easycmsTint = isNaN(easycmsTint) ? 60 : Math.min(95, Math.max(0, easycmsTint));
+  $('<div class="easycms-tint">').css('opacity', easycmsTint / 100).prependTo('body');
+  $('<div class="easycms-bg">').css('background-image', 'url("' + properties.backgroundImage + '")').prependTo('body');
+}
+// A screen taller than wide gets the portrait arrangement, 1080 × 1920
+// (before the pages are measured, so a tall screen fits more per page).
+if ($(window).height() > $(window).width()) document.documentElement.classList.add('portrait');
+// easyCMS style: heading font, text size, shrink to fit (same rules as Studio's previews).
+var easycmsStyle = function (p, box, lines) {
+  var body = document.body;
+  body.setAttribute('data-font', p.displayFont || 'quicksand');
+  var start = (parseFloat(p.textScale) || 100) / 100;
+  var fit = function () {
+    var s = start, g = 0, b = $(target).find(box)[0];
+    body.style.setProperty('--s', s);
+    $(target).find(lines).css('font-size', '');
+    if (b) {
+      while (b.scrollHeight > b.clientHeight + 2 && s > 0.3 && g++ < 40) { s *= 0.94; body.style.setProperty('--s', s); }
+    }
+    $(target).find(lines).each(function () {
+      var el = this, size = parseFloat(window.getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 2 && size > 12 && n++ < 60) { size *= 0.94; el.style.fontSize = size + 'px'; }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+};
+easycmsStyle(properties, null, '.heading');
+var p = properties;
+var $t = $(target);
+var formatPrice = function (raw) {
+  var n = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(n)) return raw;
+  var s = n.toFixed(2);
+  if (p.decimalSeparator === ',') s = s.replace('.', ',');
+  var sym = p.currencySymbol || '';
+  if (!sym) return s;
+  return p.currencyPosition === 'after' ? s + ' ' + sym : sym + s;
+};
+// easyCMS dish extras (xibo/studio/menus.js): sizes, labels, dish of the day and
+// promotions ride in product options; "~" options are settings, read on the
+// screen's own clock with the same rules as menus.js isOn(). Keep both in step.
+var easycmsYmd = function (d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+var easycmsRule = function (text) {
+  var r = {}, extra = {};
+  String(text || '').split('&').forEach(function (part) {
+    var at = part.indexOf('='); if (at < 1) return;
+    var k = part.slice(0, at), v = part.slice(at + 1);
+    try { v = decodeURIComponent(v); } catch (e) {}
+    if (k === 'd') r.days = v.split(',').map(Number); else if (k === 'f') r.from = v; else if (k === 't') r.to = v; else if (k === 'h') r.hours = v; else extra[k] = v;
+  });
+  r.extra = extra;
+  return r;
+};
+var easycmsIsOn = function (r, now) {
+  if (!r) return false;
+  var day = easycmsYmd(now);
+  if (r.from && day < r.from) return false;
+  if (r.to && day > r.to) return false;
+  if (r.days && r.days.length && r.days.indexOf(now.getDay()) < 0) return false;
+  var m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(r.hours || '');
+  if (m) {
+    var t = now.getHours() * 60 + now.getMinutes(), a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+    if (a <= b ? (t < a || t >= b) : (t < a && t >= b)) return false;
+  }
+  return true;
+};
+var EASYCMS_TAGS = { 'new': '✨', house: '\uD83D\uDC68\u200D\uD83C\uDF73', veg: '🌱', vegan: '🌿', spicy: '🌶️', glutenfree: 'GF', halal: '☪️' };
+var easycmsDishes = function ($root, mode, onlySpecials) {
+  var now = new Date(), anySpecial = false;
+  var $all = $root.find('.item');
+  $all.each(function () {
+    var $it = $(this), sizes = [], tags = [], special = null, promo = null;
+    $it.find('.x-opts i').each(function () {
+      var n = $(this).attr('data-n') || '', v = parseFloat($(this).attr('data-v'));
+      if (n.charAt(0) !== '~') sizes.push({ l: n, p: v });
+      else if (n.indexOf('~tags:') === 0) tags = n.slice(6).split(',');
+      else if (n.indexOf('~special') === 0) special = easycmsRule(n.slice(9));
+      else if (n.indexOf('~promo') === 0) { promo = easycmsRule(n.slice(7)); promo.price = promo.extra.np ? null : v; promo.label = promo.extra.l || ''; }
+    });
+    $it.find('.x-opts').remove();
+    if (special) { anySpecial = true; $it.attr('data-special', easycmsIsOn(special, now) ? 'on' : 'off'); }
+    var $name = $it.find('.name').first(), $price = $it.find('.price').first();
+    if (special && easycmsIsOn(special, now) && !onlySpecials) { $it.addClass('is-special'); $name.prepend('<span class="x-star">★</span> '); }
+    var icons = tags.map(function (t) { return EASYCMS_TAGS[t] || ''; }).join(' ');
+    if (icons.trim()) $name.append(' <span class="x-tags">' + icons + '</span>');
+    sizes.sort(function (a, b) { return a.p - b.p; });
+    var base = parseFloat($price.attr('data-price'));
+    if (promo && easycmsIsOn(promo, now)) {
+      $it.addClass('is-promo');
+      if (promo.price !== null && !isNaN(promo.price)) { $price.before('<span class="x-was price" data-price="' + $price.attr('data-price') + '"></span> '); $price.attr('data-price', promo.price); base = promo.price; }
+      if (promo.label) $name.append(' <span class="x-promo">' + $('<span>').text(promo.label).html() + '</span>');
+    }
+    if (sizes.length) {
+      if (!$it.hasClass('is-promo')) $price.addClass('x-hide');
+      var html = sizes.map(function (s) { return '<span class="x-size"><span class="x-size-l">' + $('<span>').text(s.l).html() + '</span> <span class="price" data-price="' + s.p + '"></span></span>'; }).join(mode === 'inline' ? ' / ' : '');
+      if (mode === 'inline') $price.after('<span class="x-sizes-inline">' + html + '</span>');
+      else ($it.find('.line, .sub').first().length ? $it.find('.line, .sub').first() : $name).after('<div class="x-sizes">' + html + '</div>');
+    }
+  });
+  // Today's specials: once any dish is marked as a dish of the day, only the ones on today show.
+  if (onlySpecials && anySpecial) {
+    var $on = $all.filter('[data-special="on"]');
+    if ($on.length) $all.not($on).remove();
+  }
+};
+easycmsDishes($t, 'lines', true);
+$t.find('.price').each(function () { $(this).text(formatPrice($(this).attr('data-price'))); });
+var $pages = $t.find('.pages');
+var $items = $t.find('#content > .item');
+if ($items.length === 0) $items = $pages.find('.item');
+$items = $items.detach();
+$pages.empty();
+var maxH = $pages[0].clientHeight;
+var newPage = function () { var $pg = $('<div class="page">'); $pages.append($pg); return $pg; };
+var $page = newPage();
+$items.each(function () {
+  $page.append(this);
+  if ($page.children().length > 1 && maxH > 100 && $page[0].scrollHeight > maxH + 2) {
+    $(this).detach();
+    $page = newPage();
+    $page.append(this);
+  }
+});
+$pages.children().first().addClass('is-active');
+var pageCount = $pages.children().length;
+if (pageCount > 1) {
+  var current = 0;
+  if (window.easycmsStudioSpecialsTimer) clearInterval(window.easycmsStudioSpecialsTimer);
+  window.easycmsStudioSpecialsTimer = setInterval(function () {
+    current = (current + 1) % pageCount;
+    $pages.children().removeClass('is-active').eq(current).addClass('is-active');
+  }, (parseInt(p.pageDuration, 10) || 12) * 1000);
+}
+// The scaler sizes a template to its design (1920 × 1080); a portrait one is 1080 × 1920.
+if (document.documentElement.classList.contains('portrait')) { properties.widgetDesignWidth = 1080; properties.widgetDesignHeight = 1920; }
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-quicksand" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-quicksand.ttf"></asset>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+            <asset id="easycms-playfair" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-playfair.ttf"></asset>
+            <asset id="easycms-oswald" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-oswald.ttf"></asset>
+            <asset id="easycms-caveat" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-caveat.ttf"></asset>
+        </assets>
+    </template>
+
+    <!--
+      Big menu: one category of a "Big menu" screen. Studio places one of these
+      per category inside the panels drawn by the easycms-menuwall widget, and
+      sizes the region so the rows fit: rowHeight is the row height Studio
+      worked out for the whole screen, and boxWidth/boxHeight the region's size,
+      which is also this template's design size (so the scaler keeps it 1:1 at
+      the layout's size). Transparent: the panel behind it shows through.
+    -->
+    <template>
+        <id>easycms_studio_menu_list</id>
+        <type>static</type>
+        <dataType>product</dataType>
+        <title>easyCMS Studio: Big menu list</title>
+        <properties>
+        <property id="mediaRefs" type="text" allowLibraryRefs="true">
+            <title>Linked media</title>
+            <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
+            <default></default>
+        </property>
+            <property id="rowHeight" type="number">
+                <title>Row height (px)</title>
+                <helpText>Set by Studio for the whole screen.</helpText>
+                <default>40</default>
+            </property>
+            <property id="boxWidth" type="number">
+                <title>Width (px)</title>
+                <default>400</default>
+            </property>
+            <property id="boxHeight" type="number">
+                <title>Height (px)</title>
+                <default>400</default>
+            </property>
+            <property id="currencySymbol" type="text">
+                <title>Currency symbol</title>
+                <default>€</default>
+            </property>
+            <property id="currencyPosition" type="dropdown" mode="single">
+                <title>Symbol position</title>
+                <default>before</default>
+                <options>
+                    <option name="before">Before the amount (€14.50)</option>
+                    <option name="after">After the amount (14.50 €)</option>
+                </options>
+            </property>
+            <property id="decimalSeparator" type="dropdown" mode="single">
+                <title>Decimal separator</title>
+                <default>.</default>
+                <options>
+                    <option name=".">Point (14.50)</option>
+                    <option name=",">Comma (14,50)</option>
+                </options>
+            </property>
+            <property id="pageDuration" type="number">
+                <title>Seconds per page</title>
+                <helpText>When a list does not fit its space even at a smaller size.</helpText>
+                <default>10</default>
+            </property>
+            <property id="textScale" type="number">
+                <title>Text size (%)</title>
+                <default>100</default>
+            </property>
+            <property id="textColor" type="color">
+                <title>Text colour</title>
+                <default>#FFFFFF</default>
+            </property>
+            <property id="accentColor" type="color">
+                <title>Accent colour</title>
+                <default>#F2C14E</default>
+            </property>
+        </properties>
+        <stencil>
+            <width id="width">400</width>
+            <height id="height">400</height>
+            <hbs><![CDATA[
+<div class="item{{#unless availability}} is-unavailable{{/unless}}"><span class="x-opts" hidden>{{#each productOptions}}<i data-n="{{name}}" data-v="{{value}}"></i>{{/each}}</span><span class="name">{{name}}</span><span class="price" data-price="{{price}}">{{price}}</span></div>
+            ]]></hbs>
+            <twig><![CDATA[
+<div class="list"><div class="pages"></div></div>
+            ]]></twig>
+            <style><![CDATA[
+@font-face { font-family: "easyCMS Nunito Sans"; src: url("[[assetId=easycms-nunito-sans]]") format("truetype"); font-weight: 200 1000; }
+:root { --s: 1; --row: 40px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: transparent !important; }
+body { color: {{textColor}}; font-family: "easyCMS Nunito Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#content { display: none; }
+.list, .pages { position: relative; width: 100%; height: 100%; }
+.page { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.page.is-active { opacity: 1; }
+.item { display: flex; align-items: center; gap: calc(var(--row) * .4); height: calc(var(--row) * var(--s)); font-size: calc(var(--row) * .56 * var(--s)); line-height: 1.1; border-bottom: 1px solid color-mix(in srgb, {{textColor}} 14%, transparent); }
+.item:last-child { border-bottom: 0; }
+.name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.is-unavailable .name, .is-unavailable .price { opacity: .45; }
+.is-unavailable .price { text-decoration: line-through; text-decoration-color: {{accentColor}}; }
+            
+/* Dish extras (easycmsDishes): sizes, labels, dish of the day, promotions. */
+.x-hide { display: none !important; }
+.x-star { color: {{accentColor}}; }
+.x-tags { font-size: .7em; vertical-align: middle; letter-spacing: .08em; }
+.x-promo { display: inline-block; font-size: .5em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; background: {{accentColor}}; color: #fff; padding: .2em .7em; border-radius: 999px; }
+.x-was { opacity: .55; text-decoration: line-through; font-weight: 600; margin-right: .3em; }
+.x-sizes { display: flex; flex-wrap: wrap; gap: .2em 1.2em; font-size: calc(40px * var(--s)); margin-top: 6px; }
+.x-size-l { opacity: .75; }
+.x-sizes-inline { white-space: nowrap; }
+.x-sizes-inline .x-size-l { font-size: .8em; }
+]]></style>
+        </stencil>
+        <onTemplateRender><![CDATA[
+var p = properties;
+var $t = $(target);
+var bw = parseFloat(p.boxWidth) || 400, bh = parseFloat(p.boxHeight) || 400;
+// The design size is the region's own size, so the scaler keeps it 1:1.
+document.documentElement.style.width = bw + 'px';
+document.documentElement.style.height = bh + 'px';
+document.body.style.width = bw + 'px';
+document.body.style.height = bh + 'px';
+document.body.style.setProperty('--row', (parseFloat(p.rowHeight) || 40) + 'px');
+var formatPrice = function (raw) {
+  var n = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(n)) return raw;
+  var s = n.toFixed(2);
+  if (p.decimalSeparator === ',') s = s.replace('.', ',');
+  var sym = p.currencySymbol || '';
+  if (!sym) return s;
+  return p.currencyPosition === 'after' ? s + ' ' + sym : sym + s;
+};
+// easyCMS dish extras (xibo/studio/menus.js): sizes, labels, dish of the day and
+// promotions ride in product options; "~" options are settings, read on the
+// screen's own clock with the same rules as menus.js isOn(). Keep both in step.
+var easycmsYmd = function (d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+var easycmsRule = function (text) {
+  var r = {}, extra = {};
+  String(text || '').split('&').forEach(function (part) {
+    var at = part.indexOf('='); if (at < 1) return;
+    var k = part.slice(0, at), v = part.slice(at + 1);
+    try { v = decodeURIComponent(v); } catch (e) {}
+    if (k === 'd') r.days = v.split(',').map(Number); else if (k === 'f') r.from = v; else if (k === 't') r.to = v; else if (k === 'h') r.hours = v; else extra[k] = v;
+  });
+  r.extra = extra;
+  return r;
+};
+var easycmsIsOn = function (r, now) {
+  if (!r) return false;
+  var day = easycmsYmd(now);
+  if (r.from && day < r.from) return false;
+  if (r.to && day > r.to) return false;
+  if (r.days && r.days.length && r.days.indexOf(now.getDay()) < 0) return false;
+  var m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(r.hours || '');
+  if (m) {
+    var t = now.getHours() * 60 + now.getMinutes(), a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+    if (a <= b ? (t < a || t >= b) : (t < a && t >= b)) return false;
+  }
+  return true;
+};
+var EASYCMS_TAGS = { 'new': '✨', house: '\uD83D\uDC68\u200D\uD83C\uDF73', veg: '🌱', vegan: '🌿', spicy: '🌶️', glutenfree: 'GF', halal: '☪️' };
+var easycmsDishes = function ($root, mode, onlySpecials) {
+  var now = new Date(), anySpecial = false;
+  var $all = $root.find('.item');
+  $all.each(function () {
+    var $it = $(this), sizes = [], tags = [], special = null, promo = null;
+    $it.find('.x-opts i').each(function () {
+      var n = $(this).attr('data-n') || '', v = parseFloat($(this).attr('data-v'));
+      if (n.charAt(0) !== '~') sizes.push({ l: n, p: v });
+      else if (n.indexOf('~tags:') === 0) tags = n.slice(6).split(',');
+      else if (n.indexOf('~special') === 0) special = easycmsRule(n.slice(9));
+      else if (n.indexOf('~promo') === 0) { promo = easycmsRule(n.slice(7)); promo.price = promo.extra.np ? null : v; promo.label = promo.extra.l || ''; }
+    });
+    $it.find('.x-opts').remove();
+    if (special) { anySpecial = true; $it.attr('data-special', easycmsIsOn(special, now) ? 'on' : 'off'); }
+    var $name = $it.find('.name').first(), $price = $it.find('.price').first();
+    if (special && easycmsIsOn(special, now) && !onlySpecials) { $it.addClass('is-special'); $name.prepend('<span class="x-star">★</span> '); }
+    var icons = tags.map(function (t) { return EASYCMS_TAGS[t] || ''; }).join(' ');
+    if (icons.trim()) $name.append(' <span class="x-tags">' + icons + '</span>');
+    sizes.sort(function (a, b) { return a.p - b.p; });
+    var base = parseFloat($price.attr('data-price'));
+    if (promo && easycmsIsOn(promo, now)) {
+      $it.addClass('is-promo');
+      if (promo.price !== null && !isNaN(promo.price)) { $price.before('<span class="x-was price" data-price="' + $price.attr('data-price') + '"></span> '); $price.attr('data-price', promo.price); base = promo.price; }
+      if (promo.label) $name.append(' <span class="x-promo">' + $('<span>').text(promo.label).html() + '</span>');
+    }
+    if (sizes.length) {
+      if (!$it.hasClass('is-promo')) $price.addClass('x-hide');
+      var html = sizes.map(function (s) { return '<span class="x-size"><span class="x-size-l">' + $('<span>').text(s.l).html() + '</span> <span class="price" data-price="' + s.p + '"></span></span>'; }).join(mode === 'inline' ? ' / ' : '');
+      if (mode === 'inline') $price.after('<span class="x-sizes-inline">' + html + '</span>');
+      else ($it.find('.line, .sub').first().length ? $it.find('.line, .sub').first() : $name).after('<div class="x-sizes">' + html + '</div>');
+    }
+  });
+  // Today's specials: once any dish is marked as a dish of the day, only the ones on today show.
+  if (onlySpecials && anySpecial) {
+    var $on = $all.filter('[data-special="on"]');
+    if ($on.length) $all.not($on).remove();
+  }
+};
+easycmsDishes($t, 'inline', false);
+$t.find('.price').each(function () { $(this).text(formatPrice($(this).attr('data-price'))); });
+
+// Fit: the text size first (down to 70 %), then pages that take turns.
+var $pages = $t.find('.pages');
+var $items = $t.find('#content > .item');
+if ($items.length === 0) $items = $pages.find('.item');
+$items = $items.detach();
+var start = (parseFloat(p.textScale) || 100) / 100;
+var rows = function (s) { return Math.floor(bh / ((parseFloat(p.rowHeight) || 40) * s)); };
+var s = start, g = 0;
+while (rows(s) < $items.length && s > 0.7 && g++ < 20) s *= 0.95;
+document.body.style.setProperty('--s', s);
+$pages.empty();
+var per = Math.max(1, rows(s));
+for (var i = 0; i < $items.length; i += per) {
+  var $pg = $('<div class="page">');
+  $pg.append($items.slice(i, i + per));
+  $pages.append($pg);
+}
+$pages.children().first().addClass('is-active');
+var pageCount = $pages.children().length;
+if (pageCount > 1) {
+  var current = 0;
+  var key = 'easycmsListTimer' + (p.widgetId || '');
+  if (window[key]) clearInterval(window[key]);
+  window[key] = setInterval(function () {
+    current = (current + 1) % pageCount;
+    $pages.children().removeClass('is-active').eq(current).addClass('is-active');
+  }, (parseInt(p.pageDuration, 10) || 10) * 1000);
+}
+properties.widgetDesignWidth = bw;
+properties.widgetDesignHeight = bh;
+$t.xiboLayoutScaler(properties);
+        ]]></onTemplateRender>
+        <assets>
+            <asset id="easycms-nunito-sans" type="path" mimeType="font/ttf" autoInclude="false" path="/custom/modules/assets/easycms-nunito-sans.ttf"></asset>
+        </assets>
+    </template>
+</templates>
