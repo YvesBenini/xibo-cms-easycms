@@ -125,15 +125,58 @@ abstract class PlayerAction implements PlayerActionInterface
     {
         $message = null;
 
-        $seal = openssl_seal($this->getMessage(), $message, $eKeys, [$this->publicKey], 'RC4');
+        // easyCMS xmr-rc4 patch: begin (xibo/patches/xmr-rc4.sh in the easyCMS repo; edit it there).
+        // OpenSSL 3 has RC4 only in its legacy provider, which this image does not load, so
+        // openssl_seal fails. The players only read RC4: seal the same way by hand instead.
+        $seal = @openssl_seal($this->getMessage(), $message, $eKeys, [$this->publicKey], 'RC4');
         if (!$seal) {
-            throw new PlayerActionException('Cannot seal message');
+            $sealed = self::easycmsSealRc4($this->getMessage(), $this->publicKey);
+            if ($sealed === null) {
+                throw new PlayerActionException('Cannot seal message');
+            }
+            [$message, $eKeys] = $sealed;
         }
+        // easyCMS xmr-rc4 patch: end
 
         return [
             'key' => base64_encode($eKeys[0]),
             'message' => base64_encode($message)
         ];
+    }
+
+    /**
+     * easyCMS xmr-rc4 patch: what openssl_seal($data, ..., [$publicKey], 'RC4') returns, without OpenSSL's RC4.
+     * A random 16-byte key (RC4's key length in OpenSSL), encrypted with the public key using
+     * PKCS#1 v1.5 padding (what EVP_SealInit uses for RSA), and RC4 over the data with that key.
+     * @return array|null [sealed data, [encrypted key]], or null if the key cannot be encrypted
+     */
+    private static function easycmsSealRc4(string $data, $publicKey): ?array
+    {
+        $key = random_bytes(16);
+        if (!openssl_public_encrypt($key, $encryptedKey, $publicKey, OPENSSL_PKCS1_PADDING)) {
+            return null;
+        }
+        return [self::easycmsRc4($key, $data), [$encryptedKey]];
+    }
+
+    /** easyCMS xmr-rc4 patch: RC4 (ARCFOUR), the same function encrypts and decrypts. */
+    private static function easycmsRc4(string $key, string $data): string
+    {
+        $s = range(0, 255);
+        $keyLength = strlen($key);
+        for ($i = 0, $j = 0; $i < 256; $i++) {
+            $j = ($j + $s[$i] + ord($key[$i % $keyLength])) & 255;
+            [$s[$i], $s[$j]] = [$s[$j], $s[$i]];
+        }
+        $out = '';
+        $length = strlen($data);
+        for ($n = 0, $i = 0, $j = 0; $n < $length; $n++) {
+            $i = ($i + 1) & 255;
+            $j = ($j + $s[$i]) & 255;
+            [$s[$i], $s[$j]] = [$s[$j], $s[$i]];
+            $out .= $data[$n] ^ chr($s[($s[$i] + $s[$j]) & 255]);
+        }
+        return $out;
     }
 
     /**
