@@ -76,16 +76,22 @@ async function getUserSession(): Promise<User | null> {
   return null;
 }
 
+// Send a signed-out visitor to the login page, carrying the page they asked for so that
+// login brings them back to it.
+function redirectToLogin(request: Request) {
+  const currentUrl = new URL(request.url);
+  const returnTo = encodeURIComponent(currentUrl.pathname + currentUrl.search);
+
+  // redirect() targets are resolved against the router's basename (getRouterBasename())
+  // automatically, so these must stay basename-relative — do not prefix with
+  // withPublicPath()/publicPath, or the install root ends up applied twice.
+  return redirect(`/login?priorRoute=${returnTo}`);
+}
+
 export async function requireAuthLoader({ request }: { request: Request }) {
   const user = await getUserSession();
   if (!user) {
-    const currentUrl = new URL(request.url);
-    const returnTo = encodeURIComponent(currentUrl.pathname + currentUrl.search);
-
-    // redirect() targets are resolved against the router's basename (getRouterBasename())
-    // automatically, so these must stay basename-relative — do not prefix with
-    // withPublicPath()/publicPath, or the install root ends up applied twice.
-    throw redirect(`/login?priorRoute=${returnTo}`);
+    throw redirectToLogin(request);
   }
 
   if (user.isPasswordChangeRequired === 1) {
@@ -95,10 +101,10 @@ export async function requireAuthLoader({ request }: { request: Request }) {
   return { user };
 }
 
-export async function requireAuthOnlyLoader() {
+export async function requireAuthOnlyLoader({ request }: { request: Request }) {
   const user = await getUserSession();
   if (!user) {
-    throw redirect('/login');
+    throw redirectToLogin(request);
   }
   return { user };
 }
