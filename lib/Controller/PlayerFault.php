@@ -25,19 +25,26 @@ namespace Xibo\Controller;
 use Slim\Http\Response as Response;
 use Slim\Http\ServerRequest as Request;
 use Xibo\Factory\PlayerFaultFactory;
+use Xibo\Support\Exception\AccessDeniedException; // easyCMS faults-ownership patch
+use Xibo\Support\Exception\NotFoundException; // easyCMS faults-ownership patch
 
 class PlayerFault extends Base
 {
     /** @var PlayerFaultFactory */
     private $playerFaultFactory;
 
+    /** @var \Xibo\Factory\DisplayFactory|null easyCMS faults-ownership patch: who may read which display's faults */
+    private $displayFactory;
+
     /**
      * PlayerFault constructor.
      * @param PlayerFaultFactory $playerFaultFactory
+     * @param \Xibo\Factory\DisplayFactory|null $displayFactory
      */
-    public function __construct(PlayerFaultFactory $playerFaultFactory)
+    public function __construct(PlayerFaultFactory $playerFaultFactory, $displayFactory = null)
     {
         $this->playerFaultFactory = $playerFaultFactory;
+        $this->displayFactory = $displayFactory;
     }
 
     /**
@@ -51,6 +58,21 @@ class PlayerFault extends Base
     public function grid(Request $request, Response $response, int $displayId) : Response
     {
         $parsedParams = $this->getSanitizer($request->getQueryParams());
+
+        // easyCMS faults-ownership patch: begin (xibo/patches/faults-ownership.sh in the easyCMS repo; edit it there).
+        // One display's faults: only for a user who can see that display, as the display
+        // list decides (DisplayFactory query with the user check on). Every display's: super admins.
+        if (!$this->getUser()->isSuperAdmin()) {
+            if ($displayId == null || $this->displayFactory === null) {
+                throw new AccessDeniedException();
+            }
+            try {
+                $this->displayFactory->getById((int)$displayId, false, false);
+            } catch (NotFoundException $e) {
+                throw new AccessDeniedException();
+            }
+        }
+        // easyCMS faults-ownership patch: end
 
         if ($displayId != null) {
             $playerFaults = $this->playerFaultFactory->getByDisplayId($displayId, $this->gridRenderSort($parsedParams));
