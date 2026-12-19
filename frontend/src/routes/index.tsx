@@ -94,7 +94,7 @@ export const router = createBrowserRouter(
     },
     {
       path: 'application/authorize',
-      loader: requireAuthOnlyLoader,
+      loader: requireAuthLoader,
       errorElement: <ErrorPage />,
       lazy: () =>
         import('@/pages/Administration/Applications/Authorize/AuthorizeApplication').then((m) => ({
