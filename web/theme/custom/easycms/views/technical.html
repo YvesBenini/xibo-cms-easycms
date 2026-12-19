@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Technical Information - easyCMS</title>
+    <link rel="shortcut icon" href="img/favicon.ico" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                         'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                         sans-serif;
+            background: linear-gradient(135deg, #5b2bd0 0%, #e91e63 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 800px;
+            padding: 3rem;
+            line-height: 1.6;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            border-bottom: 2px solid #5b2bd0;
+            padding-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #1a1a1a;
+            margin-bottom: 0.5rem;
+        }
+
+        .eyebrow {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #e91e63;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: #1a1a1a;
+            margin: 2rem 0 1rem;
+            margin-top: 2.5rem;
+        }
+
+        h2:first-of-type {
+            margin-top: 0;
+        }
+
+        p {
+            margin: 1rem 0;
+            color: #333;
+        }
+
+        ul, ol {
+            margin: 1rem 0 1rem 1.5rem;
+            color: #333;
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        strong {
+            color: #1a1a1a;
+        }
+
+        a {
+            color: #5b2bd0;
+            text-decoration: none;
+            border-bottom: 1px solid #5b2bd0;
+        }
+
+        a:hover {
+            color: #e91e63;
+            border-bottom-color: #e91e63;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 3px solid #5b2bd0;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.5rem 1rem;
+            background: #f5f5f5;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #666;
+            border: none;
+        }
+
+        .back-link:hover {
+            background: #e91e63;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="https://cms.myeasycms.com" class="back-link">← Back to login</a>
+
+    <header>
+        <div class="eyebrow">Technical</div>
+        <h1>Technical Information</h1>
+        <p>easyCMS is built on Xibo, open-source digital signage software. This page details our technical foundation, licensing, and the source code you can access.</p>
+    </header>
+
+    <h2>Our Technical Foundation</h2>
+    <p>
+        easyCMS is built on <strong>Xibo</strong>, a free and open-source digital signage content management system.
+        We use Xibo as the underlying platform and have built easyCMS as a streamlined, user-friendly interface on top of it,
+        with European hosting, simplified pricing, and dedicated support for small to medium-sized businesses.
+    </p>
+    <p>
+        <strong>Xibo version:</strong> 3.3.12<br>
+        <strong>Xibo website:</strong> <a href="https://xibosignage.com">xibosignage.com</a>
+    </p>
+
+    <h2>Licensing</h2>
+
+    <h3 style="font-size: 1.1rem; margin: 1.5rem 0 0.8rem;">AGPL v3 License</h3>
+    <p>
+        Xibo is distributed under the <strong>GNU Affero General Public License (AGPL) v3</strong>,
+        as published by the Free Software Foundation. You have the right to:
+    </p>
+    <ul>
+        <li>Download and review the source code</li>
+        <li>Redistribute and modify it under the terms of AGPL v3</li>
+        <li>Run your own instance under the same license terms</li>
+    </ul>
+    <p>
+        <strong>Important:</strong> If you modify and run your own version of the software, you must make
+        those modifications available to your users. See the
+        <a href="https://opensource.org/licenses/AGPL-3.0">full AGPL v3 license</a>.
+    </p>
+
+    <h3 style="font-size: 1.1rem; margin: 1.5rem 0 0.8rem;">Warranty Disclaimer</h3>
+    <p>
+        Xibo is provided <strong>as-is, without any warranty</strong>. We make no guarantees about:
+    </p>
+    <ul>
+        <li>Merchantability</li>
+        <li>Fitness for a particular purpose</li>
+        <li>Performance or reliability</li>
+    </ul>
+    <p>
+        Use at your own risk. See the <a href="https://opensource.org/licenses/AGPL-3.0">AGPL v3 license</a>
+        for full legal details. If in doubt, seek professional legal advice.
+    </p>
+
+    <h2>Source Code Access</h2>
+    <p>
+        As an end user of Xibo, you are entitled to download and view the source code. You can access it from:
+    </p>
+    <ul>
+        <li><strong>GitHub:</strong> <a href="https://github.com/xibosignage">github.com/xibosignage</a></li>
+    </ul>
+
+    <h3 style="font-size: 1.1rem; margin: 1.5rem 0 0.8rem;">Service Provider Obligations</h3>
+    <p>
+        We are a service provider running easyCMS for you. Under AGPL v3, we must provide you with notification of
+        and access to the source code. This page fulfills that obligation.
+    </p>
+    <p>
+        If you would like a copy of the source code, or have technical questions about licensing,
+        please contact us at <a href="mailto:info@myeasycms.com">info@myeasycms.com</a>.
+    </p>
+
+    <h2>Third-Party Components</h2>
+    <p>
+        Xibo uses various third-party libraries and tools. All licenses for third-party components
+        are compatible with AGPLv3 and are included with the software. These cover:
+    </p>
+    <ul>
+        <li>Emoji artwork (provided by <a href="https://www.emojione.com/">EmojiOne</a>, licensed under CC-BY 4.0)</li>
+        <li>Fonts licensed under OFL (Open Font License) and CC-0</li>
+        <li>Other libraries distributed with compatible open-source licenses</li>
+    </ul>
+
+    <h2>Questions?</h2>
+    <p>For technical questions about easyCMS, our platform, or Xibo licensing:</p>
+    <p>
+        <strong>Email:</strong> <a href="mailto:info@myeasycms.com">info@myeasycms.com</a><br>
+        <strong>Phone:</strong> <a href="tel:+48509937137">+48 509 937 137</a>
+    </p>
+    <p>We're happy to discuss our technical stack, AGPL compliance, or help you understand what Xibo is and how it powers easyCMS.</p>
+
+    <footer>
+        <p>For more information about easyCMS on V4, visit <a href="https://myeasycms.com/technical-information/">myeasycms.com/technical-information/</a></p>
+    </footer>
+</div>
+</body>
+</html>

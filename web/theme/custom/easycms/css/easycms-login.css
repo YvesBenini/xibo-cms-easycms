@@ -1,0 +1,205 @@
+/*
+ * easyCMS V3 sign-in page, made to match the easyCMS V4 one (app.myeasycms.com/login,
+ * Xibo 4.5 with the brand pack in xibo/brand/). Values were measured from the live V4
+ * page so the two platforms look like one product. Loaded only by views/login.twig in
+ * this theme, so nothing here reaches the rest of the CMS.
+ *
+ * Inter is served from this theme (the same files V4 serves), not from Google Fonts:
+ * a sign-in page should not hand every customer's IP address to a third party.
+ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+
+:root {
+  --brand-primary: #5b2bd0;
+  --text: #1f2937;
+  --label: #6b7280;
+  --border: #e5e7eb;
+  --page: #f6f7f9;
+}
+
+html { font-size: 16px; }
+
+body.ecms-login {
+  margin: 0;
+  min-height: 100vh;
+  padding: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ecms-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+  box-sizing: border-box;
+}
+
+.ecms-card {
+  width: 100%;
+  max-width: 388px;
+  box-sizing: border-box;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.ecms-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ecms-logo {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 4px;
+}
+.ecms-logo img { width: 159px; height: auto; display: block; }
+
+.ecms-intro {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--label);
+}
+
+.ecms-field { display: flex; flex-direction: column; gap: 6px; }
+
+.ecms-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.ecms-input-wrap { position: relative; }
+
+.ecms-card .ecms-input {
+  width: 100%;
+  height: 45px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1e2939;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ecms-card .ecms-input::placeholder { color: #6b7280; opacity: 1; }
+.ecms-card .ecms-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(91, 43, 208, 0.15);
+  outline: none;
+}
+.ecms-input-wrap .ecms-input { padding-right: 44px; }
+
+.ecms-reveal {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.ecms-reveal:hover { color: var(--label); }
+.ecms-reveal:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
+.ecms-reveal svg { width: 18px; height: 18px; }
+
+.ecms-button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--brand-primary);
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.ecms-button:hover { filter: brightness(1.08); }
+.ecms-button:focus-visible { outline: 3px solid rgba(91, 43, 208, 0.4); outline-offset: 2px; }
+
+.ecms-card .alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.ecms-link-row { margin: -4px 0 0; text-align: center; font-size: 14px; }
+
+.ecms-root a { color: var(--brand-primary); text-decoration: none; }
+.ecms-root a:hover { text-decoration: underline; }
+
+/* AGPL notice: the version and source link stay on the sign-in page, as on V4. */
+.ecms-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 28px 0 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.ecms-badge {
+  padding: 2px 10px;
+  border: 1px solid #9ca3af;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.ecms-sep { padding: 0 6px; color: #d1d5db; }
+.ecms-footer a { padding: 0 4px; }
+
+.ecms-v4 {
+  margin: 14px 0 0;
+  max-width: 388px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--label);
+}
