@@ -1,3 +1,7 @@
+> **This is easyCMS's copy of Xibo CMS.** Branch `easycms-4.5.1` is the source of the Xibo CMS
+> that easyCMS runs, with our changes: see [EASYCMS.md](EASYCMS.md). Xibo's own repository is
+> [xibosignage/xibo-cms](https://github.com/xibosignage/xibo-cms).
+
 <a href="https://xibosignage.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docker/brand/logo.svg">

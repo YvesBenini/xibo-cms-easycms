@@ -1,0 +1,66 @@
+# Xibo CMS 4.5.1 as easyCMS runs it
+
+This branch, `easycms-4.5.1`, is the complete source of the Xibo CMS that runs
+[easyCMS](https://www.myeasycms.com) (app.myeasycms.com) and the white-label
+CMSs built on it. It is offered to their users under section 13 of the
+GNU Affero General Public License, version 3.
+
+It starts from Xibo's release tag [`4.5.1`](https://github.com/xibosignage/xibo-cms/tree/4.5.1)
+and adds one commit per change. The servers run the official
+`ghcr.io/xibosignage/xibo-cms:release-4.5.1` Docker image with these changes
+installed into it by the scripts in [`easycms/patches/`](easycms/patches).
+
+## Licence
+
+Xibo is Copyright (C) 2006-2026 Xibo Signage Ltd and Contributors. Our changes
+are Copyright (C) 2026 easyCMS. Both are free software under the
+[GNU Affero General Public License, version 3](LICENSE) or any later version,
+WITHOUT ANY WARRANTY.
+
+## The changes
+
+| Commit | Xibo files | Installed by |
+|---|---|---|
+| XMDS: easyCMS text for a screen that is not connected yet | `lib/Xmds/Soap3.php`, `Soap4.php`, `Soap5.php` | `waiting-message.sh` |
+| XMDS: log a refused CMS key, accept it with stray spaces or another case | `lib/Xmds/Soap.php`, `Soap3.php` to `Soap7.php` | `server-key.sh` |
+| Player faults: only for users who can see the display | `lib/Controller/PlayerFault.php`, `lib/Dependencies/Controllers.php` | `faults-ownership.sh` |
+| XMR: seal player actions without OpenSSL's RC4 when it is unavailable | `lib/XMR/PlayerAction.php` | `xmr-rc4.sh` |
+| OAuth authorize page: return to it after signing in | `frontend/src/routes/index.tsx` | `authorize-login.sh` |
+| German: translations missing from 4.5.1's sign-in page | `locale/de.mo`, `locale/easycms/de.po` (new) | `translations.sh` |
+
+Each commit message explains the change. The PHP files in this branch are
+byte for byte the files the servers run (checked against the running
+containers).
+
+Three of the changes are installed differently from how they appear here:
+
+- **The sign-in page fix** is a one-word change to the React source
+  (`frontend/src/routes/index.tsx`). The servers do not rebuild the front end:
+  `authorize-login.sh` makes the same change in the built bundle
+  (`web/app/assets/main-<hash>.js`, written as `main-<hash>-easycms.js`, with
+  `web/app/.vite/manifest.json` pointing at it). Building this branch's
+  `frontend/` gives the same behaviour.
+- **The waiting text** in `Soap3-5.php` is easyCMS's own wording. A white-label
+  CMS installs the same change with its own wording (the `WAITING` and `ADDED`
+  values of `waiting-message.sh`).
+- **The German translations** are only installed on CMSs whose language is
+  German. `locale/de.mo` here is that merged file as it runs.
+
+## Not in this branch
+
+- The CMS configuration (database, mail, keys), which is not source code.
+- The brand pack in the library's `brand/` folder (logo, colours,
+  `config.json` with the product name and the About text), which Xibo's
+  branding feature reads as configuration.
+- Our own programs that talk to the CMS over its HTTP API (easyCMS Studio, the
+  website, the shop). They are separate works and are not part of Xibo.
+
+## Xibo 3.3.12
+
+The older easyCMS CMS (cms.myeasycms.com) runs Xibo 3.3.12 with one change, a
+custom theme. Its source is the branch
+[`easycms-3.3.12`](https://github.com/YvesBenini/xibo-cms-easycms/tree/easycms-3.3.12).
+
+## Contact
+
+info@myeasycms.com
