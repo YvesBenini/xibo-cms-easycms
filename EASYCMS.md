@@ -64,3 +64,21 @@ custom theme. Its source is the branch
 ## Contact
 
 info@myeasycms.com
+
+## Rebuilding this branch from Xibo's tag
+
+The scripts in `easycms/patches/` change a running container through
+`docker exec`. To apply them to a checkout of Xibo's `4.5.1` tag instead,
+put `easycms/bin` first on the PATH: its `docker` runs the same commands
+locally, with `/var/www/cms` replaced by the checkout.
+
+```bash
+git checkout 4.5.1
+PATH=$PWD/easycms/bin:$PATH XIBO_ROOT=$PWD sh easycms/patches/waiting-message.sh x
+# then server-key.sh, faults-ownership.sh, xmr-rc4.sh, each the same way
+```
+
+This gives the PHP files of this branch byte for byte. (PHP 8 with the
+openssl and mbstring extensions is needed; `authorize-login.sh` and
+`translations.sh` need the built front end and Composer's `vendor/`, which a
+checkout does not have: their results are in this branch as source.)

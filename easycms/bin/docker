@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stand-in for `docker exec` so the easyCMS patches run against a local Xibo checkout.
+# /var/www/cms in arguments and -e values becomes $XIBO_ROOT; `sed -i` becomes BSD `sed -i ''`.
+[ "$1" = exec ] || { echo "shim: only exec" >&2; exit 99; }; shift
+envs=()
+while [[ "$1" == -* ]]; do case "$1" in -i) shift;; -e) envs+=("${2//\/var\/www\/cms/$XIBO_ROOT}"); shift 2;; *) shift;; esac; done
+shift
+args=(); for a in "$@"; do args+=("${a//\/var\/www\/cms/$XIBO_ROOT}"); done
+if [ "${args[0]}" = sed ] && [ "${args[1]}" = -i ]; then args=(sed -i '' "${args[@]:2}"); fi
+exec env "${envs[@]}" "${args[@]}"
