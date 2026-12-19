@@ -125,7 +125,7 @@ class Soap4 extends Soap
                 // It is not authorised
                 $displayElement->setAttribute('status', 2);
                 $displayElement->setAttribute('code', 'WAITING');
-                $displayElement->setAttribute('message', 'Display is awaiting licensing approval from an Administrator.');
+                $displayElement->setAttribute('message', 'Not connected yet. In easyCMS Studio, open Add a screen and press Connect. If the free trial of this screen has ended, add a licence in Studio under Plan and licences.');
             } else {
                 // It is licensed
                 $displayElement->setAttribute('status', 0);
@@ -258,7 +258,7 @@ class Soap4 extends Soap
             $displayElement->setAttribute('status', 1);
             $displayElement->setAttribute('code', 'ADDED');
             if ($display->licensed == 0) {
-                $displayElement->setAttribute('message', 'Display added and is awaiting licensing approval from an Administrator.');
+                $displayElement->setAttribute('message', 'Registered. Now open Add a screen in easyCMS Studio and press Connect.');
             } else {
                 $displayElement->setAttribute('message', 'Display is active and ready to start.');
             }

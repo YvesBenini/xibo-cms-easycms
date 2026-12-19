@@ -76,7 +76,7 @@ class Soap3 extends Soap
             $this->logProcessor->setDisplay($display->displayId, $display->isAuditing());
 
             if ($display->licensed == 0) {
-                $active = 'Display is awaiting licensing approval from an Administrator.';
+                $active = 'Not connected yet. In easyCMS Studio, open Add a screen and press Connect. If the free trial of this screen has ended, add a licence in Studio under Plan and licences.';
             } else {
                 $active = 'Display is active and ready to start.';
             }

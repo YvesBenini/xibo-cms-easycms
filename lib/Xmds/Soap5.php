@@ -159,7 +159,7 @@ class Soap5 extends Soap4
                 $displayElement->setAttribute('code', 'WAITING');
                 $displayElement->setAttribute(
                     'message',
-                    'Display is Registered and awaiting Authorisation from an Administrator in the CMS'
+                    'Not connected yet. In easyCMS Studio, open Add a screen and press Connect. If the free trial of this screen has ended, add a licence in Studio under Plan and licences.'
                 );
             } else {
                 // It is licensed
@@ -452,7 +452,7 @@ class Soap5 extends Soap4
             if ($display->licensed == 0) {
                 $displayElement->setAttribute(
                     'message',
-                    'Display is now Registered and awaiting Authorisation from an Administrator in the CMS'
+                    'Registered. Now open Add a screen in easyCMS Studio and press Connect.'
                 );
             } else {
                 $displayElement->setAttribute('message', 'Display is active and ready to start.');
