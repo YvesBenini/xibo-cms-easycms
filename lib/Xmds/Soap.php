@@ -282,6 +282,127 @@ class Soap
         return $this->timeSeriesStore;
     }
 
+    // easyCMS server-key patch: begin (xibo/patches/server-key.sh in the easyCMS repo; edit it there)
+    /**
+     * Is this the CMS key? Xibo's own comparison first; then the same key with spaces or
+     * invisible characters around it, or in another letter case, is accepted as well.
+     * Anything else is refused, and one ERROR line says what was sent.
+     */
+    protected function easycmsServerKeyOk($sent, $hardwareKey = null, $displayName = null, $clientType = null): bool
+    {
+        // Constant time, and strict: PHP's == takes "1e3" and "1000" for the same string.
+        $real = (string)$this->getConfig()->getSetting('SERVER_KEY');
+        if (hash_equals($real, (string)$sent)) {
+            return true;
+        }
+
+        $fold = function ($value): string {
+            $value = (string)$value;
+            $trimmed = preg_replace('/^[\s\p{Z}\p{C}]+|[\s\p{Z}\p{C}]+$/u', '', $value);
+            return strtolower($trimmed ?? trim($value));
+        };
+        $want = $fold($real);
+        $got = $fold($sent);
+        if ($want !== '' && hash_equals($want, $got)) {
+            return true;
+        }
+
+        try {
+            $method = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['function'] ?? '';
+            $this->easycmsServerKeyRefused(
+                preg_replace('/^do(?=[A-Z])/', '', $method),
+                (string)$sent,
+                $got,
+                $want,
+                $hardwareKey,
+                $displayName,
+                $clientType
+            );
+        } catch (\Throwable $e) {
+            // The log line must never change the answer.
+        }
+        return false;
+    }
+
+    /**
+     * One ERROR line for a refused CMS key. $got and $want are the sent and the real key
+     * without surrounding spaces and in small letters.
+     */
+    private function easycmsServerKeyRefused($method, $sent, $got, $want, $hardwareKey, $displayName, $clientType): void
+    {
+        // A player retries by itself: the same refusal once per 10 minutes.
+        $seen = $this->getPool()->getItem(
+            'easycms/serverKeyRefused/' . md5($method . "\0" . $hardwareKey . "\0" . $sent)
+        );
+        if ($seen->isHit()) {
+            return;
+        }
+        $seen->set(1);
+        $seen->expiresAfter(600);
+        $this->getPool()->save($seen);
+
+        // Quoted, so that spaces show; anything not plain ASCII, and < > & ' ", as \u codes.
+        $show = function ($value, $max = 80): string {
+            $value = (string)$value;
+            $cut = mb_strlen($value, 'UTF-8') > $max;
+            $json = json_encode(
+                $cut ? mb_substr($value, 0, $max, 'UTF-8') : $value,
+                JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES
+                | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            );
+            return $json . ($cut ? '...' : '');
+        };
+
+        $length = mb_strlen($sent, 'UTF-8');
+        $keyLength = mb_strlen($want, 'UTF-8');
+        // A mistyped key, or something else typed in that field?
+        $near = $got !== '' && strlen($got) <= 64
+            && levenshtein($got, $want) <= min(3, intdiv(strlen($want), 2));
+
+        if ($sent === '') {
+            $what = 'sent="" (empty)';
+        } elseif ($got === '') {
+            $what = 'sent=' . $show($sent) . ' (' . $length . ' characters, only spaces or invisible characters)';
+        } elseif ($near) {
+            $what = 'sent=' . $show($sent) . ' (' . $length . ' characters, the CMS key has ' . $keyLength;
+            $a = mb_str_split($got, 1, 'UTF-8');
+            $b = mb_str_split($want, 1, 'UTF-8');
+            if (count($a) === count($b)) {
+                $wrong = [];
+                foreach ($a as $i => $character) {
+                    if ($character !== $b[$i]) {
+                        $wrong[] = $i + 1;
+                    }
+                }
+                $what .= ', wrong at position' . (count($wrong) > 1 ? 's ' : ' ') . implode(', ', $wrong);
+            }
+            $what .= ')';
+        } else {
+            $what = 'sent=' . $show(mb_substr($sent, 0, min(2, intdiv($length, 4)), 'UTF-8')) . '... (masked: '
+                . $length . ' characters, the CMS key has ' . $keyLength;
+            if (str_contains($sent, '://') || stripos($sent, 'www.') === 0) {
+                $what .= ', looks like a web address';
+            } elseif (preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/', trim($sent))) {
+                $what .= ', looks like an email address';
+            }
+            $what .= ')';
+        }
+
+        $who = 'method=' . $method;
+        foreach (['hardwareKey' => $hardwareKey, 'displayName' => $displayName, 'clientType' => $clientType] as $name => $value) {
+            if ($value !== null && $value !== '') {
+                $who .= ' ' . $name . '=' . $show($value);
+            }
+        }
+        $ip = $this->getIp();
+        if ($ip !== '') {
+            $who .= ' ip=' . $ip;
+        }
+
+        $this->getLog()->error('Server key refused: ' . $who . ' ' . $what);
+    }
+    // easyCMS server-key patch: end
+
     /**
      * Get Log
      * @return LogServiceInterface
@@ -352,7 +473,7 @@ class Soap
         $hardwareKey = $sanitizer->getString('hardwareKey');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
@@ -1197,7 +1318,7 @@ class Soap
         $hardwareKey = $sanitizer->getString('hardwareKey');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
@@ -1719,7 +1840,7 @@ class Soap
         $hardwareKey = $sanitizer->getString('hardwareKey');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
@@ -1940,7 +2061,7 @@ class Soap
         $hardwareKey = $sanitizer->getString('hardwareKey');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
@@ -2273,7 +2394,7 @@ class Soap
         $hardwareKey = $sanitizer->getString('hardwareKey');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
@@ -2427,7 +2548,7 @@ class Soap
         $mediaId = $sanitizer->getString('mediaId');
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'

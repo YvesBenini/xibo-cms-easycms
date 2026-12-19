@@ -109,7 +109,7 @@ class Soap5 extends Soap4
         }
 
         // Check the serverKey matches
-        if ($serverKey != $this->getConfig()->getSetting('SERVER_KEY')) {
+        if (!$this->easycmsServerKeyOk($serverKey, $hardwareKey ?? null, $displayName ?? null, $clientType ?? null)) {
             throw new \SoapFault(
                 'Sender',
                 'The Server key you entered does not match with the server key at this address'
