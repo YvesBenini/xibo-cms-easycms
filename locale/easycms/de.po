@@ -1,0 +1,63 @@
+# German for Xibo strings that Xibo 4.5.1's own de.mo leaves in English.
+#
+# Merged into locale/de.mo in the CMS container by xibo/patches/translations.sh
+# (scripts/white-label/deploy.sh runs it in the settings step when brand.json's
+# language is "de"). Our entries win over Xibo's, so a better word here
+# replaces Xibo's too ("Login" is "Anmeldung" in Xibo, a noun, on a button).
+# The msgid must be Xibo's English exactly, as in lib/Controller/Login.php.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+# Sign-in page (lib/Controller/Login.php, the i18n of __LOGIN_CONFIG__)
+msgid "Enter username"
+msgstr "Benutzername eingeben"
+
+msgid "Enter password"
+msgstr "Passwort eingeben"
+
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+msgid "Hide password"
+msgstr "Passwort verbergen"
+
+msgid "Login"
+msgstr "Anmelden"
+
+msgid "Back to login"
+msgstr "Zurück zur Anmeldung"
+
+msgid "An unexpected error occurred. Please try again."
+msgstr "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es dann erneut."
+
+msgid "Forgot Password?"
+msgstr "Passwort vergessen?"
+
+msgid "Username or password incorrect."
+msgstr "Benutzername oder Passwort ist falsch."
+
+msgid "Please provide your Two Factor Recovery Code"
+msgstr "Bitte geben Sie Ihren Zwei-Faktor-Wiederherstellungscode ein"
+
+msgid "Enter code"
+msgstr "Code eingeben"
+
+msgid "Enter recovery code"
+msgstr "Wiederherstellungscode eingeben"
+
+msgid "Authentication code incorrect."
+msgstr "Der Authentifizierungscode ist falsch."
+
+msgid "Please provide your username and we will send a password reset link."
+msgstr "Bitte geben Sie Ihren Benutzernamen ein. Wir senden Ihnen dann einen Link zum Zurücksetzen des Passworts."
+
+msgid "A reminder email will be sent to the associated email address if this user exists."
+msgstr "Wenn es diesen Benutzer gibt, erhält die hinterlegte E-Mail-Adresse eine Nachricht zum Zurücksetzen."
+
+msgid "Return to login"
+msgstr "Zurück zur Anmeldung"
