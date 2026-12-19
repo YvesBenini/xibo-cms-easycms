@@ -26,20 +26,28 @@ namespace Xibo\Controller;
 
 use Slim\Http\Response as Response;
 use Slim\Http\ServerRequest as Request;
+use Xibo\Factory\DisplayFactory;
 use Xibo\Factory\PlayerFaultFactory;
+use Xibo\Support\Exception\AccessDeniedException;
+use Xibo\Support\Exception\NotFoundException;
 
 class PlayerFault extends Base
 {
     /** @var PlayerFaultFactory */
     private $playerFaultFactory;
 
+    /** @var DisplayFactory */
+    private $displayFactory;
+
     /**
      * PlayerFault constructor.
      * @param PlayerFaultFactory $playerFaultFactory
+     * @param DisplayFactory $displayFactory
      */
-    public function __construct(PlayerFaultFactory $playerFaultFactory)
+    public function __construct(PlayerFaultFactory $playerFaultFactory, DisplayFactory $displayFactory)
     {
         $this->playerFaultFactory = $playerFaultFactory;
+        $this->displayFactory = $displayFactory;
     }
 
     /**
@@ -49,10 +57,25 @@ class PlayerFault extends Base
      * @return Response
      * @throws \Xibo\Support\Exception\ControllerNotImplemented
      * @throws \Xibo\Support\Exception\GeneralException
+     * @throws AccessDeniedException
      */
     public function grid(Request $request, Response $response, int $displayId) : Response
     {
         $parsedParams = $this->getSanitizer($request->getQueryParams());
+
+        // Faults are only for users who can view the display they belong to. Faults across
+        // all displays are not filtered by display permissions, so they are for super admins.
+        if (!$this->getUser()->isSuperAdmin()) {
+            if ($displayId == null) {
+                throw new AccessDeniedException();
+            }
+
+            try {
+                $this->displayFactory->getById($displayId, false, false);
+            } catch (NotFoundException) {
+                throw new AccessDeniedException();
+            }
+        }
 
         if ($displayId != null) {
             $playerFaults = $this->playerFaultFactory->getByDisplayId($displayId, $this->gridRenderSort($parsedParams));

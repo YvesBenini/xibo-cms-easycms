@@ -389,7 +389,8 @@ class Controllers
             },
             '\Xibo\Controller\PlayerFault' => function (ContainerInterface $c) {
                 $controller = new \Xibo\Controller\PlayerFault(
-                    $c->get('playerFaultFactory')
+                    $c->get('playerFaultFactory'),
+                    $c->get('displayFactory')
                 );
                 $controller->useBaseDependenciesService($c->get('ControllerBaseDependenciesService'));
                 return $controller;
