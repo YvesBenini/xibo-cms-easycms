@@ -29,6 +29,7 @@ WITHOUT ANY WARRANTY.
 | XMR: seal player actions without OpenSSL's RC4 when it is unavailable | `lib/XMR/PlayerAction.php` | `xmr-rc4.sh` |
 | OAuth authorize page: return to it after signing in | `frontend/src/routes/index.tsx` | `authorize-login.sh` |
 | German: translations missing from 4.5.1's sign-in page | `locale/de.mo`, `locale/easycms/de.po` (new) | `translations.sh` |
+| Menu board products say which section they are in | `lib/Widget/DataType/Product.php`, `lib/Listener/MenuBoardProviderListener.php` | `menu-sections.sh` |
 | easyCMS widget types and templates | `custom/modules/` (new) | copied into the custom modules folder, then enabled |
 
 Each commit message explains the change. The PHP files in this branch are
@@ -58,16 +59,18 @@ exactly as the servers run them (Xibo loads custom modules from
 - `custom/modules/easycms-*.xml`: 14 widget types (Promotion, Welcome, Opening
   hours, Info bar, Notice, Timetable, Counter, People, Now & next, Directory,
   Menu wall, Sports, QR code, News frame);
-- `custom/modules/templates/*.xml`: 7 templates for Xibo's own widgets (menu
-  boards, brand panels, food, effects, rooms, weather);
+- `custom/modules/templates/*.xml`: 8 templates for Xibo's own widgets (menu
+  boards, brand panels, the brand wall, food, effects, rooms, weather);
 - `custom/modules/assets/`: the fonts they use (SIL Open Font License, the
   licence next to each font), country flags (flag-icons, MIT, see
   `flags/LICENSE-flag-icons.txt`) and weather backgrounds.
 
-Two templates are generated, and their source is in `easycms/src/`:
+Three templates are generated, and their source is in `easycms/src/`:
 `easycms-studio-food.xml` from `xibo/templates/build-food.py` (Python 3.12+),
-and `easycms-studio-rooms.xml` from `xibo/templates/build-rooms.mjs` (Node),
-which embeds `xibo/studio/rooms-board.js`. Run them from `easycms/src`; each
+`easycms-studio-rooms.xml` from `xibo/templates/build-rooms.mjs` (Node),
+which embeds `xibo/studio/rooms-board.js`, and `easycms-studio-brand-wall.xml`
+from `xibo/templates/build-brand-wall.mjs` (Node), which embeds
+`xibo/studio/brand-wall.js`. Run them from `easycms/src`; each
 writes its XML next to itself, identical to the one in `custom/modules/templates/`.
 
 They are free software under the same licence as Xibo, the GNU Affero
