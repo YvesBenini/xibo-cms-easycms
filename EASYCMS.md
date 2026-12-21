@@ -56,8 +56,8 @@ exactly as the servers run them (Xibo loads custom modules from
 - `custom/modules/easycms-*.xml`: 14 widget types (Promotion, Welcome, Opening
   hours, Info bar, Notice, Timetable, Counter, People, Now & next, Directory,
   Menu wall, Sports, QR code, News frame);
-- `custom/modules/templates/*.xml`: 6 templates for Xibo's own widgets (menu
-  boards, food, effects, rooms, weather);
+- `custom/modules/templates/*.xml`: 7 templates for Xibo's own widgets (menu
+  boards, brand panels, food, effects, rooms, weather);
 - `custom/modules/assets/`: the fonts they use (SIL Open Font License, the
   licence next to each font), country flags (flag-icons, MIT, see
   `flags/LICENSE-flag-icons.txt`) and weather backgrounds.
