@@ -8,7 +8,11 @@
     easycms_studio_specials     Today's specials: a few dishes, centred
     easycms_studio_menu_list    Big menu: one category as a compact list, on a
                                 transparent background, inside a panel that the
-                                easycms-menuwall widget draws behind it
+                                easycms-menuwall widget draws behind it. Studio
+                                built the Big menu from these until 2026-12-21;
+                                it now builds one easycms_studio_brand_wall
+                                widget (look "panels"). Kept for layouts built
+                                before.
 
   Every menu screen reads the customer's one menu board ("My menu") and shows
   one category of it, so a price changed once updates every screen.

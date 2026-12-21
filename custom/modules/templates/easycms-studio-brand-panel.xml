@@ -137,6 +137,15 @@
                     <option name="hide">Hide</option>
                 </options>
             </property>
+            <property id="sizeLayout" type="dropdown" mode="single">
+                <title>Several sizes</title>
+                <helpText>For products made in Studio's shop form, with a price per size. Auto shows 2 or 3 shared sizes as price columns, else a row per size.</helpText>
+                <default>auto</default>
+                <options>
+                    <option name="auto">Auto: columns when they fit</option>
+                    <option name="rows">A row per size</option>
+                </options>
+            </property>
             <property id="packPlace" type="dropdown" mode="single">
                 <title>Size and weight</title>
                 <helpText>Where "1 g" or "8 x 5 mg" goes. Under the name leaves the whole width for the name, which suits narrow columns.</helpText>
@@ -300,6 +309,7 @@
 <div class="item{{#unless availability}} is-unavailable{{/unless}}" data-desc="{{description}}">
   <div class="line"><span class="name">{{name}}</span><span class="pack"></span><span class="price" data-price="{{price}}"></span></div>
   <div class="detail"><span class="brandline"></span></div>
+  <div class="opts">{{#each productOptions}}<i data-n="{{name}}" data-v="{{value}}"></i>{{/each}}</div>
 </div>
             ]]></hbs>
             <twig><![CDATA[
@@ -348,6 +358,10 @@ html, body { overflow: hidden; background: transparent; }
 .detail { display: none; color: {{mutedColor}}; font-weight: 500; }
 .has-detail .detail { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; }
 .brandline { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.opts { display: none; }
+.item.size-head .name { visibility: hidden; }
+.item.size-head .price { opacity: 0.7; font-weight: 500; }
+.price.is-out { opacity: 0.45; text-decoration: line-through; }
 .detail .pack { color: {{textColor}}; }
 
 .is-unavailable .name, .is-unavailable .pack, .is-unavailable .detail, .is-unavailable .price { opacity: 0.45; }
@@ -453,6 +467,36 @@ var splitDesc = function (raw) {
   return { pack: '', detail: raw };
 };
 
+// A shop menu made in Studio (xibo/studio/shop-menu.js, which this mirrors):
+// sizes are the plain product options ("1 g" = 8), the rest is one hidden
+// option "~shop:m=Qfarms&k=Dry%20Sift&s=hybrid&thc=22&out=5%20g". Menus typed
+// before (no options) keep "1 g · Dry Sift" in the description: splitDesc.
+var STRAINS = { indica: 'Indica', sativa: 'Sativa', hybrid: 'Hybrid' };
+var dec = function (v) { try { return decodeURIComponent(v); } catch (e) { return v; } };
+var readShop = function ($it) {
+  var sizes = [], info = null;
+  $it.find('.opts i').each(function () {
+    var n = $(this).attr('data-n') || '', v = parseFloat(String($(this).attr('data-v')).replace(',', '.'));
+    if (n.indexOf('~shop:') === 0) {
+      info = {};
+      var q = n.slice(6).split('&');
+      for (var i = 0; i < q.length; i++) { var at = q[i].indexOf('='); if (at > 0) info[q[i].slice(0, at)] = dec(q[i].slice(at + 1)); }
+    } else if (n.charAt(0) !== '~' && !isNaN(v)) sizes.push({ label: n, price: v });
+  });
+  if (!info && !sizes.length) return null;
+  info = info || {};
+  var out = String(info.out || '').toLowerCase().split('|');
+  for (var j = 0; j < sizes.length; j++) sizes[j].out = $.inArray(sizes[j].label.toLowerCase(), out) >= 0;
+  sizes.sort(function (a, b) { return a.price - b.price; });
+  var detail = [];
+  if (info.k) detail.push(info.k);
+  if (info.m) detail.push(info.m);
+  if (STRAINS[info.s]) detail.push(STRAINS[info.s]);
+  if (info.thc) detail.push('THC ' + String(info.thc).replace('.', p.decimalSeparator === '.' ? '.' : ',') + '%');
+  if (info.cbd) detail.push('CBD ' + String(info.cbd).replace('.', p.decimalSeparator === '.' ? '.' : ',') + '%');
+  return { sizes: sizes, detail: detail.join(' · ') };
+};
+
 // Pick up the rendered items (or the ones placed last time: the editor can
 // run this more than once on the same items).
 var $list = $panel.find('.list');
@@ -461,15 +505,83 @@ if ($items.length === 0) $items = $list.find('.item');
 $items = $items.detach();
 $list.empty();
 
+// Sizes in columns when the products share 2 or 3 of them, every product's
+// sizes are among them and at least half have more than one ("Auto"), else a
+// row per size, as menus typed before.
+var priceCols = null;
+if (!$items.filter('[data-done]').length) {
+  var labels = [], fits = true, any = false, multi = 0, count = 0;
+  $items.each(function () {
+    var s = readShop($(this));
+    $(this).data('shop', s);
+    if (!s || !s.sizes.length) { fits = false; return; }
+    any = true;
+    count++;
+    if (s.sizes.length > 1) multi++;
+    for (var i = 0; i < s.sizes.length; i++) {
+      var l = s.sizes[i].label, seen = false;
+      for (var j = 0; j < labels.length; j++) if (labels[j].toLowerCase() === l.toLowerCase()) seen = true;
+      if (!seen) labels.push(l);
+    }
+  });
+  var amount = function (l) { var m = /(\d+(?:[.,]\d+)?)\s*[x\u00d7]?\s*(\d+(?:[.,]\d+)?)?/.exec(l); return m ? parseFloat(m[1].replace(',', '.')) * (m[2] ? parseFloat(m[2].replace(',', '.')) : 1) : 1e9; };
+  labels.sort(function (a, b) { return amount(a) - amount(b); });
+  if (any && fits && p.sizeLayout !== 'rows' && labels.length >= 2 && labels.length <= 3 && multi * 2 >= count) priceCols = labels;
+  var expanded = [];
+  if (priceCols) {
+    // A head row with the sizes over the price columns.
+    var $head = $('<div class="item size-head" data-done="1"><div class="line"><span class="name">&nbsp;</span><span class="pack"></span></div><div class="detail"><span class="brandline"></span></div></div>');
+    for (var c = 0; c < priceCols.length; c++) $head.find('.line').append($('<span class="price"></span>').text(priceCols[c]));
+    expanded.push($head[0]);
+  }
+  $items.each(function () {
+    var $it = $(this), s = $it.data('shop');
+    if (!s) { expanded.push(this); return; }
+    $it.attr('data-desc', '').find('.brandline').text(s.detail);
+    $it.attr('data-detail', s.detail);
+    if (priceCols) {
+      var $line = $it.find('.line');
+      $line.find('.price').remove();
+      for (var c = 0; c < priceCols.length; c++) {
+        var hit = null;
+        for (var i = 0; i < s.sizes.length; i++) if (s.sizes[i].label.toLowerCase() === priceCols[c].toLowerCase()) hit = s.sizes[i];
+        var $pr = $('<span class="price"></span>').attr('data-price', hit ? hit.price : '');
+        if (hit && hit.out) $pr.addClass('is-out');
+        $line.append($pr);
+      }
+      expanded.push(this);
+      return;
+    }
+    for (var i = 0; i < s.sizes.length; i++) {
+      var $row = i === 0 ? $it : $it.clone();
+      $row.find('.pack').text(s.sizes[i].label);
+      $row.find('.price').attr('data-price', s.sizes[i].price);
+      $row.attr('data-pack', s.sizes[i].label);
+      $row.toggleClass('is-unavailable', s.sizes[i].out || $it.hasClass('is-unavailable'));
+      expanded.push($row[0]);
+    }
+    if (!s.sizes.length) expanded.push(this);
+  });
+  $items = $(expanded);
+  $panel.attr('data-price-cols', priceCols ? priceCols.length : '');
+} else if ($panel.attr('data-price-cols')) {
+  priceCols = new Array(Number($panel.attr('data-price-cols')));
+}
+
 $items.each(function () {
   var $it = $(this);
   if (!$it.attr('data-done')) {
-    var d = splitDesc($it.attr('data-desc'));
     var mode = p.descriptionMode || 'split';
-    if (mode === 'split') { $it.find('.pack').text(d.pack); $it.find('.brandline').text(d.detail); }
-    else if (mode === 'line') { $it.find('.brandline').text($.trim($it.attr('data-desc') || '')); }
+    if ($it.attr('data-detail') !== undefined) {
+      // Studio's fields: the size is set above; maker, kind, strain go under the name.
+      if (mode === 'hide') $it.find('.brandline').text('');
+    } else {
+      var d = splitDesc($it.attr('data-desc'));
+      if (mode === 'split') { $it.find('.pack').text(d.pack); $it.find('.brandline').text(d.detail); }
+      else if (mode === 'line') { $it.find('.brandline').text($.trim($it.attr('data-desc') || '')); }
+    }
     var $price = $it.find('.price');
-    $price.text(formatPrice($price.attr('data-price')));
+    $price.each(function () { var v = $(this).attr('data-price'); $(this).text(v === '' ? '–' : formatPrice(v)); });
     if ($it.hasClass('is-unavailable') && p.unavailableStyle === 'soldout') $price.text(p.soldOutText || '');
     $it.find('.name').text($.trim($it.find('.name').text()));
     $it.attr('data-done', '1');
@@ -480,7 +592,7 @@ var W = $panel[0].clientWidth;
 var twoCol = p.columns === '2' || (p.columns !== '1' && W >= 520);
 
 // Size next to the price, or on the second line under the name.
-var under = !studio && (p.packPlace === 'under' || ((p.packPlace || 'auto') === 'auto' && twoCol));
+var under = !studio && !priceCols && (p.packPlace === 'under' || ((p.packPlace || 'auto') === 'auto' && twoCol));
 $items.each(function () {
   var $it = $(this), $pack = $it.find('.pack');
   // Studio look: one line per product, the brand or strain in muted text after the name.
@@ -537,14 +649,14 @@ var applySizes = function (k) {
     '.brand-bar{position:absolute;top:' + s(12) + ';left:' + (flag(p.showBrand) && p.brandLogo ? s((logo / k) + 15) : s(pad)) + ';right:' + s(priceW + 8) + ';height:' + s(brandH / k) + ';line-height:' + s(brandH / k) + ';padding:0 ' + s(5) + '}' +
     '.brand-logo{left:' + s(7) + ';top:' + s(5) + ';width:' + s(logo / k) + ';height:' + s(logo / k) + '}' +
     '.brand-name{font-size:' + s(num(p.brandSize, 30)) + '}' +
-    '.section{margin-right:' + s(priceW + 12) + '}' +
+    '.section{margin-right:' + s(priceW * (priceCols ? priceCols.length : 1) + 12) + '}' +
     '.section-title{font-size:' + s(num(p.headingSize, 26)) + ';line-height:' + s(num(p.headingSize, 26) * 0.97) + ';padding:0 ' + s(pad) + '}' +
     '.name{font-size:' + s(num(p.nameSize, 23)) + ';line-height:' + s(num(p.nameSize, 23)) + '}' +
     '.pack{font-size:' + s(num(p.packSize, 18)) + ';line-height:' + s(num(p.nameSize, 23)) + ';padding-left:' + s(6) + ';padding-right:' + s(6) + '}' +
     '.price{font-size:' + s(num(p.nameSize, 23)) + ';line-height:' + s(num(p.nameSize, 23)) + ';width:' + s(priceW) + ';padding-right:' + s(3) + '}' +
     '.detail{font-size:' + s(num(p.detailSize, 16)) + ';line-height:' + s(num(p.detailSize, 16) * 1.15) + ';margin-right:' + s(priceW) + '}' +
     '.item{padding-left:' + s(pad) + ';padding-bottom:' + s(num(p.rowGap, 2)) + '}' +
-    '.strip{width:' + s(priceW) + '}' +
+    '.strip{width:' + s(priceW * (priceCols ? priceCols.length : 1)) + '}' +
     '.pack-under .line{padding-right:' + s(priceW) + '}' +
     '.pack-under .detail .pack{padding-right:' + s(6) + '}' +
     '.pack-under .price{padding-bottom:' + s(num(p.rowGap, 2)) + '}';
