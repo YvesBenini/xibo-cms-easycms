@@ -38,6 +38,13 @@ class Product implements \JsonSerializable, DataTypeInterface
     public $image;
     public $productOptions;
 
+    /** @var int|null easyCMS menu-sections patch: the product's category (section) */
+    public $menuCategoryId;
+    /** @var string|null easyCMS menu-sections patch */
+    public $menuCategory;
+    /** @var string|null easyCMS menu-sections patch */
+    public $menuCategoryCode;
+
     public function getDefinition(): DataType
     {
         $dataType = new DataType();
@@ -51,6 +58,10 @@ class Product implements \JsonSerializable, DataTypeInterface
         $dataType->addField('calories', __('Calories'), 'string');
         $dataType->addField('image', __('Image'), 'int');
         $dataType->addField('productOptions', __('Product Options'), 'array');
+        // easyCMS menu-sections patch (xibo/patches/menu-sections.sh in the easyCMS repo; edit it there).
+        $dataType->addField('menuCategoryId', __('Category ID'), 'int');
+        $dataType->addField('menuCategory', __('Category'), 'string');
+        $dataType->addField('menuCategoryCode', __('Category Code'), 'string');
         return $dataType;
     }
 
@@ -65,6 +76,9 @@ class Product implements \JsonSerializable, DataTypeInterface
             'allergyInfo' => $this->allergyInfo,
             'image' => $this->image,
             'productOptions' => $this->productOptions,
+            'menuCategoryId' => $this->menuCategoryId, // easyCMS menu-sections patch
+            'menuCategory' => $this->menuCategory,
+            'menuCategoryCode' => $this->menuCategoryCode,
         ];
     }
 }

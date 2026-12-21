@@ -108,9 +108,28 @@ class MenuBoardProviderListener
 
         $products = $this->menuBoardCategoryFactory->getProductData([$sort], $filter);
 
+        // easyCMS menu-sections patch: begin (xibo/patches/menu-sections.sh in the easyCMS repo; edit it there).
+        // Each product says which category it is in, so one widget can draw a whole menu
+        // (every category) with its sections. Each category is looked up once.
+        $easycmsSections = [];
+        // easyCMS menu-sections patch: end
+
         foreach ($products as $menuBoardProduct) {
             $menuBoardProduct->productOptions = $menuBoardProduct->getOptions();
             $product = $menuBoardProduct->toProduct();
+            // easyCMS menu-sections patch: begin
+            $easycmsSectionId = (int)$menuBoardProduct->menuCategoryId;
+            if (!array_key_exists($easycmsSectionId, $easycmsSections)) {
+                try {
+                    $easycmsSections[$easycmsSectionId] = $this->menuBoardCategoryFactory->getById($easycmsSectionId);
+                } catch (NotFoundException $e) {
+                    $easycmsSections[$easycmsSectionId] = null;
+                }
+            }
+            $product->menuCategoryId = $easycmsSectionId;
+            $product->menuCategory = $easycmsSections[$easycmsSectionId]?->name;
+            $product->menuCategoryCode = $easycmsSections[$easycmsSectionId]?->code;
+            // easyCMS menu-sections patch: end
 
             // Convert the image to a library image?
             if ($product->image !== null) {
