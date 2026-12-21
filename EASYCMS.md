@@ -5,7 +5,8 @@ This branch, `easycms-4.5.1`, is the complete source of the Xibo CMS that runs
 CMSs built on it. It is offered to their users under section 13 of the
 GNU Affero General Public License, version 3.
 
-It starts from Xibo's release tag [`4.5.1`](https://github.com/xibosignage/xibo-cms/tree/4.5.1)
+[README.md](README.md) is the short version; this file lists every change in
+detail. It starts from Xibo's release tag [`4.5.1`](https://github.com/xibosignage/xibo-cms/tree/4.5.1)
 and adds one commit per change. The servers run the official
 `ghcr.io/xibosignage/xibo-cms:release-4.5.1` Docker image with these changes
 installed into it by the scripts in [`easycms/patches/`](easycms/patches).
@@ -13,7 +14,8 @@ installed into it by the scripts in [`easycms/patches/`](easycms/patches).
 ## Licence
 
 Xibo is Copyright (C) 2006-2026 Xibo Signage Ltd and Contributors. Our changes
-are Copyright (C) 2026 easyCMS. Both are free software under the
+are Copyright (C) 2026 DynamicDigital sp. z o.o., the company behind easyCMS.
+Both are free software under the
 [GNU Affero General Public License, version 3](LICENSE) or any later version,
 WITHOUT ANY WARRANTY.
 
