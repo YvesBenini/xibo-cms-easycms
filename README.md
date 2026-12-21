@@ -29,7 +29,8 @@ We add the following, one commit each on top of Xibo's `4.5.1` tag:
 | Commands to Samsung and LG players work where OpenSSL has no RC4 | Those players can only read RC4; Xibo 4.5.2 fixes this too |
 | After signing in, you return to the page that connects an app (OAuth) | Connecting an app works on the first try |
 | German translations missing from the sign-in page | For German-speaking CMSs |
-| 14 widget types and 7 templates (`custom/modules/`) | easyCMS's own designs: promotions, menus, opening hours, rooms and more |
+| Menu board products say which section they are in | A whole shop menu fits in one widget, so the screen shows it at once |
+| 14 widget types and 8 templates (`custom/modules/`) | easyCMS's own designs: promotions, menus, opening hours, rooms and more |
 
 The scripts that install each change on a running server are in
 [`easycms/patches/`](easycms/patches). [EASYCMS.md](EASYCMS.md) lists the files of each change and
