@@ -52,7 +52,9 @@ const xml = `<!--
   It draws at the block's real size in layout pixels, like the Brand panel.
   When the menu does not fit, every size shrinks together until it does;
   when it leaves room, sizes grow up to "Largest text". A brand's card that
-  does not fit the rest of a column goes on in the next one under its name.
+  does not fit the rest of a column goes on in the next one under its name,
+  unless "Each brand in its own column" is ticked. An optional promo tile (a
+  picture, a title, a line and a price) comes after the brands.
 
   Drop this file in custom/modules/templates/ like the other templates.
 -->
@@ -63,11 +65,12 @@ const xml = `<!--
         <dataType>product</dataType>
         <title>easyCMS Studio: Whole menu (Brand wall, Big menu)</title>
         <properties>
-${prop('mediaRefs', 'text', 'Linked media', '', 'Set by easyCMS Studio: every brand logo, as [mediaId], so screens download them. Xibo 4.5 does not link the image of a media selector by itself.', ' allowLibraryRefs="true"')}
+${prop('mediaRefs', 'text', 'Linked media', '', 'Set by easyCMS Studio: every brand logo and the promo picture, as [mediaId], so screens download them. Xibo 4.5 does not link the image of a media selector by itself.', ' allowLibraryRefs="true"')}
 
 ${header('What it shows')}
 ${prop('sections', 'textarea', 'Sections', '', 'Set by easyCMS Studio: the menu sections to show, as a JSON list of their names. Empty: every section.')}
 ${prop('columns', 'number', 'Columns', '6', 'Sections flow down this many columns of even height.')}
+${prop('brandColumns', 'checkbox', 'Each brand in its own column', '0', 'Brands are not cut: the first ones take a column each, from the left; more brands than columns go under the shortest column.')}
 ${choice('sizeLayout', 'Several sizes', 'auto', [['auto', 'Auto: columns when they fit'], ['rows', 'A row per size']], "For products made in Studio's shop form, with a price per size.")}
 ${choice('descriptionMode', 'Description', 'split', [['split', 'Split into size and brand'], ['line', 'One line under the name'], ['hide', 'Hide']], 'For products typed before the shop form: "8 x 5 mg · Qfarms" shows 8 x 5 mg next to the price and Qfarms after the name.')}
 ${choice('unavailableStyle', 'Unavailable products', 'strike', [['strike', 'Dim them and strike the price'], ['dim', 'Dim them'], ['soldout', 'Dim them and replace the price with a label']], 'Only with "Show Unavailable Products?" ticked on the Configure tab. Otherwise they are left off.')}
@@ -84,6 +87,13 @@ ${prop('headingFont', 'fontSelector', 'Brand font (bars)', null, 'Empty: Barlow 
 ${header('Brand logos')}
 ${prop('logoNames', 'text', 'Brands with a logo', '[]', 'Set by easyCMS Studio: a JSON list of brand names, the first one showing Logo 1, and so on.')}
 ${Array.from({ length: LOGOS }, (_, i) => prop(`logo${i + 1}`, 'mediaSelector', `Logo ${i + 1}`, null)).join('\n')}
+
+${header('Promo tile')}
+${prop('promoImage', 'mediaSelector', 'Picture', null, 'Shown after the brands, at its own proportions. A tile shows when it has a picture or a title.')}
+${prop('promoRatio', 'number', 'Picture height / width', '', "Set by easyCMS Studio from the picture. Empty: 9 / 16.")}
+${prop('promoTitle', 'text', 'Title', '', 'In a bar like a brand name, e.g. Holiday special.')}
+${prop('promoText', 'text', 'Text under the picture', '')}
+${prop('promoPrice', 'text', 'Price', '', 'A number is written like the menu prices; other text is shown as it is.')}
 
 ${header('Prices')}
 ${prop('currencySymbol', 'text', 'Currency symbol', '', 'Leave empty for prices without a symbol.')}
@@ -142,7 +152,7 @@ $t.css({ position: 'relative', overflow: 'hidden', width: W, height: H });
 $t.xiboLayoutScaler($.extend({}, p, { widgetDesignWidth: 0, widgetDesignHeight: 0, alignmentH: 'left', alignmentV: 'top' }));
 var data = items || [];
 var draw = function () {
-  var r = brandWall($t.find('#bw')[0], bwConfig(p, W, H, data, function (n) { return p['logo' + n] || ''; }, new Date()));
+  var r = brandWall($t.find('#bw')[0], bwConfig(p, W, H, data, function (n) { return (n === 'promo' ? p.promoImage : p['logo' + n]) || ''; }, new Date()));
   // For whoever looks into a screen: the scale the menu was drawn at, and whether it fits.
   $t.attr('data-scale', r.scale.toFixed(3)).attr('data-fits', r.fits ? '1' : '0');
   return r;

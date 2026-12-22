@@ -18,7 +18,9 @@
   It draws at the block's real size in layout pixels, like the Brand panel.
   When the menu does not fit, every size shrinks together until it does;
   when it leaves room, sizes grow up to "Largest text". A brand's card that
-  does not fit the rest of a column goes on in the next one under its name.
+  does not fit the rest of a column goes on in the next one under its name,
+  unless "Each brand in its own column" is ticked. An optional promo tile (a
+  picture, a title, a line and a price) comes after the brands.
 
   Drop this file in custom/modules/templates/ like the other templates.
 -->
@@ -31,7 +33,7 @@
         <properties>
             <property id="mediaRefs" type="text" allowLibraryRefs="true">
                 <title>Linked media</title>
-                <helpText>Set by easyCMS Studio: every brand logo, as [mediaId], so screens download them. Xibo 4.5 does not link the image of a media selector by itself.</helpText>
+                <helpText>Set by easyCMS Studio: every brand logo and the promo picture, as [mediaId], so screens download them. Xibo 4.5 does not link the image of a media selector by itself.</helpText>
                 <default></default>
             </property>
 
@@ -47,6 +49,11 @@
                 <title>Columns</title>
                 <helpText>Sections flow down this many columns of even height.</helpText>
                 <default>6</default>
+            </property>
+            <property id="brandColumns" type="checkbox">
+                <title>Each brand in its own column</title>
+                <helpText>Brands are not cut: the first ones take a column each, from the left; more brands than columns go under the shortest column.</helpText>
+                <default>0</default>
             </property>
             <property id="sizeLayout" type="dropdown" mode="single">
                 <title>Several sizes</title>
@@ -171,6 +178,33 @@
             </property>
             <property id="logo12" type="mediaSelector">
                 <title>Logo 12</title>
+            </property>
+
+            <property type="header">
+                <title>Promo tile</title>
+            </property>
+            <property id="promoImage" type="mediaSelector">
+                <title>Picture</title>
+                <helpText>Shown after the brands, at its own proportions. A tile shows when it has a picture or a title.</helpText>
+            </property>
+            <property id="promoRatio" type="number">
+                <title>Picture height / width</title>
+                <helpText>Set by easyCMS Studio from the picture. Empty: 9 / 16.</helpText>
+                <default></default>
+            </property>
+            <property id="promoTitle" type="text">
+                <title>Title</title>
+                <helpText>In a bar like a brand name, e.g. Holiday special.</helpText>
+                <default></default>
+            </property>
+            <property id="promoText" type="text">
+                <title>Text under the picture</title>
+                <default></default>
+            </property>
+            <property id="promoPrice" type="text">
+                <title>Price</title>
+                <helpText>A number is written like the menu prices; other text is shown as it is.</helpText>
+                <default></default>
             </property>
 
             <property type="header">
@@ -694,6 +728,32 @@ function bwBalance(atoms, n, m) {
   return hi;
 }
 
+/**
+ * Each brand in its own column: whole cards (atoms), the first n one per
+ * column from the left, every later one under the column that is shortest
+ * then (the leftmost of equals). Returns bwPlace's { cols, opens, heights }
+ * and the tallest column's height.
+ */
+function bwStack(atoms, n, m) {
+  var cols = [];
+  var opens = [];
+  var heights = [];
+  for (var c = 0; c < n; c++) heights.push(0);
+  for (var i = 0; i < atoms.length; i++) {
+    var at = i;
+    if (i >= n) {
+      at = 0;
+      for (var c2 = 1; c2 < n; c2++) if (heights[c2] < heights[at] - 0.01) at = c2;
+    }
+    heights[at] += (heights[at] > 0 ? m.gap : 0) + m.padTop + atoms[i].h + m.padBottom;
+    cols.push(at);
+    opens.push(true);
+  }
+  var tallest = 0;
+  for (var h = 0; h < n; h++) tallest = Math.max(tallest, heights[h]);
+  return { cols: cols, opens: opens, heights: heights, height: tallest };
+}
+
 /* ------------------------------------------------------------------ */
 /* Drawing                                                             */
 /* ------------------------------------------------------------------ */
@@ -746,7 +806,11 @@ function bwRgba(hex, a) {
  *   currency, currencyAfter, decimal, wholePrices, sizeLayout, descriptionMode,
  *   unavailableStyle ('strike' | 'dim' | 'soldout'), soldOutText,
  *   tagLabels: { new: 'New', … }, logo: function (brandName) → url or '',
- *   maxScale (1.25), now (a Date, for offers)
+ *   maxScale (1.25), now (a Date, for offers),
+ *   brandColumns (each brand's card whole, the first in each column, the
+ *     rest under the shortest column: "Each brand in its own column"),
+ *   promo: { title, text, price, image (url), ratio (height / width) } or
+ *     null (a picture tile after the brands, e.g. "Holiday special")
  * }
  * Returns { scale, columns, height, fits }.
  */
@@ -762,15 +826,20 @@ function brandWall(root, cfg) {
   var fonts = cfg.fonts || {};
   var line = bwRgba(col.text, 0.13);
   var brands = bwBrands(cfg.items || [], cfg);
+  var promo = bwPromoOn(cfg.promo) ? cfg.promo : null;
+  // A column per brand: never more columns than cards, so none stays empty.
+  if (cfg.brandColumns) n = Math.max(1, Math.min(n, brands.length + (promo ? 1 : 0)));
   var colW = (W - gap * (n - 1)) / n;
   var maxScale = cfg.maxScale || 1.25;
 
   while (root.firstChild) root.removeChild(root.firstChild);
   bwCss(root, { position: 'relative', width: W + 'px', height: H + 'px', overflow: 'hidden' });
-  if (!brands.length) return { scale: 1, columns: n, height: 0, fits: true };
+  if (!brands.length && !promo) return { scale: 1, columns: n, height: 0, fits: true };
 
   // Every piece, built once at scale 1; sizes are set again at each scale.
   var built = panels ? bwBuildPanels(brands, cfg) : bwBuild(brands, cfg, studio);
+  // The promo tile: one more card after the brands, never cut.
+  if (promo) built.push(bwPromo(promo, cfg, studio, panels));
   var stage = bwEl('div', { position: 'absolute', left: '0', top: '0', width: colW + 'px', visibility: 'hidden' });
   root.appendChild(stage);
 
@@ -835,6 +904,11 @@ function brandWall(root, cfg) {
     // The coarsest cut that is nearly as low as the finest, or that fits once
     // the text is as large as it may be: a card or a section is cut across
     // columns only when that lets the text be larger.
+    // Each brand in its own column: whole cards, the first one in each column.
+    if (cfg.brandColumns) {
+      var stack = bwStack(cards, n, m);
+      return { atoms: cards, m: m, height: stack.height, placed: stack };
+    }
     var best = { atoms: rows, m: m, height: bwBalance(rows, n, m) };
     var tries = [cards, sections];
     for (var t = 0; t < tries.length; t++) {
@@ -873,7 +947,7 @@ function brandWall(root, cfg) {
   root.removeChild(stage);
 
   // Into the columns, the block centred top to bottom.
-  var placed = bwPlace(got.atoms, n, got.height, got.m) || bwPlace(got.atoms, n, 1e9, got.m);
+  var placed = got.placed || bwPlace(got.atoms, n, got.height, got.m) || bwPlace(got.atoms, n, 1e9, got.m);
   var used = 0;
   for (var h = 0; h < placed.heights.length; h++) used = Math.max(used, placed.heights[h]);
   var top = Math.max(0, Math.floor((H - used) / 2));
@@ -1013,6 +1087,56 @@ function bwBuild(brands, cfg, studio) {
     out.push({ head: head, cont: cont, sections: secs });
   }
   return out;
+}
+
+/** A promo tile is shown when it has a picture or a title. */
+function bwPromoOn(promo) {
+  return !!(promo && (promo.image || promo.title));
+}
+
+/**
+ * The promo tile, in bwBuild's shape: its title in a brand's head (the same
+ * bar or name as a brand), the picture at its own proportions (as a
+ * background, so its height is known before it loads), and a line with the
+ * text and the price. The two rows are one section, so the tile is never cut.
+ */
+function bwPromo(promo, cfg, studio, panels) {
+  var col = cfg.colors || {};
+  var fonts = cfg.fonts || {};
+  var named = panels ? bwBuildPanels([{ name: promo.title || '', sections: [] }], cfg)[0] : bwBuild([{ name: promo.title || '', sections: [] }], cfg, studio)[0];
+  var rows = [];
+  if (promo.image) {
+    var ratio = Number(promo.ratio) > 0 ? Math.max(0.2, Math.min(2, Number(promo.ratio))) : 0.5625;
+    var box = bwEl('div', {
+      height: '0',
+      paddingBottom: Math.round(ratio * 10000) / 100 + '%',
+      backgroundImage: 'url("' + String(promo.image).replace(/"/g, '%22') + '")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat'
+    });
+    box.setAttribute('data-bw', 'promobox');
+    // In a wrapper: the Big menu's side margins go on it, so the picture's height follows its own width.
+    var wrap = bwEl('div', {});
+    wrap.setAttribute('data-bw', 'promowrap');
+    wrap.appendChild(box);
+    rows.push(wrap);
+  }
+  var foot = bwFlex(bwEl('div', { fontFamily: fonts.body, color: col.text }), 'center');
+  foot.setAttribute('data-bw', 'promofoot');
+  var text = bwEl('div', { minWidth: '0', fontWeight: studio || panels ? '700' : '600' }, promo.text || '');
+  text.setAttribute('data-bw', 'promotext');
+  bwGrow(text, 1, 1, 'auto');
+  foot.appendChild(text);
+  if (promo.price) {
+    var amount = bwNum(promo.price);
+    var price = bwEl('div', { whiteSpace: 'nowrap', textAlign: 'right', fontWeight: '800', color: panels ? col.brand : col.price, background: studio || panels ? 'none' : col.strip }, amount === null ? promo.price : bwMoney(amount, cfg));
+    price.setAttribute('data-bw', 'promoprice');
+    bwGrow(price, 0, 0, 'auto');
+    foot.appendChild(price);
+  }
+  if (promo.text || promo.price) rows.push(foot);
+  return { head: named.head, cont: named.cont, sections: [{ title: null, sizeHead: null, rows: rows, columns: null }], promo: true };
 }
 
 /** One line of the menu: the name (badges, the detail after it when it fits), the size, the prices. */
@@ -1196,6 +1320,19 @@ function bwSize(built, cfg, studio, k, line) {
       }
     } else if (kind === 'was') {
       st.fontSize = r1(N * 0.72);
+    } else if (kind === 'promobox') {
+      if (studio) st.borderRadius = r1(N * 0.3);
+    } else if (kind === 'promofoot') {
+      st.padding = studio ? r1(N * 0.45) + ' 0 0' : r1(N * 0.25) + ' 0 0 ' + r1(N * 0.35);
+    } else if (kind === 'promotext') {
+      st.fontSize = r1(N);
+      st.lineHeight = '1.2';
+      st.paddingRight = r1(N * 0.45);
+    } else if (kind === 'promoprice') {
+      st.fontSize = r1(N * 1.4);
+      st.lineHeight = '1.2';
+      st.minWidth = r1(PW);
+      if (!studio) st.padding = r1(N * 0.12) + ' ' + r1(N * 0.3);
     }
   };
   var walk = function (e) {
@@ -1373,6 +1510,16 @@ function bwSizePanels(built, cfg, k) {
     } else if (kind === 'pprices') st.paddingLeft = r1(N * 0.7);
     else if (kind === 'plabel') st.fontSize = r1(N * 0.8);
     else if (kind === 'pwas') st.marginRight = r1(N * 0.3);
+    else if (kind === 'promowrap') st.padding = '0 ' + side;
+    else if (kind === 'promofoot') st.padding = r1(N * 0.5) + ' ' + side + ' 0';
+    else if (kind === 'promotext') {
+      st.fontSize = r1(N);
+      st.lineHeight = '1.2';
+      st.paddingRight = r1(N * 0.5);
+    } else if (kind === 'promoprice') {
+      st.fontSize = r1(N * 1.3);
+      st.lineHeight = '1.2';
+    }
   };
   var walk = function (e) {
     style(e);
@@ -1429,7 +1576,7 @@ var BW_BARLOW_CONDENSED = '"barlow condensed semibold regular", "Barlow Condense
 /**
  * brandWall()'s settings from the template's properties (as the widget has
  * them: strings and numbers), the same on the screen and in Studio's preview.
- * logoOf(n): the URL of property logo<n>.
+ * logoOf(n): the URL of property logo<n>; logoOf('promo'): of promoImage.
  */
 function bwConfig(p, W, H, items, logoOf, now) {
   var num = function (v, d) {
@@ -1488,6 +1635,9 @@ function bwConfig(p, W, H, items, logoOf, now) {
       for (var i = 0; i < logoNames.length; i++) if (String(logoNames[i]).toLowerCase() === String(name).toLowerCase()) return logoOf ? logoOf(i + 1) || '' : '';
       return '';
     },
+    brandColumns: p.brandColumns === true || String(p.brandColumns) === '1',
+    // logoOf('promo'): the URL of property promoImage.
+    promo: { title: bwTrim(p.promoTitle), text: bwTrim(p.promoText), price: bwTrim(p.promoPrice), ratio: num(p.promoRatio, 0), image: logoOf ? logoOf('promo') || '' : '' },
     now: now || new Date()
   };
 }
@@ -1515,7 +1665,7 @@ $t.css({ position: 'relative', overflow: 'hidden', width: W, height: H });
 $t.xiboLayoutScaler($.extend({}, p, { widgetDesignWidth: 0, widgetDesignHeight: 0, alignmentH: 'left', alignmentV: 'top' }));
 var data = items || [];
 var draw = function () {
-  var r = brandWall($t.find('#bw')[0], bwConfig(p, W, H, data, function (n) { return p['logo' + n] || ''; }, new Date()));
+  var r = brandWall($t.find('#bw')[0], bwConfig(p, W, H, data, function (n) { return (n === 'promo' ? p.promoImage : p['logo' + n]) || ''; }, new Date()));
   // For whoever looks into a screen: the scale the menu was drawn at, and whether it fits.
   $t.attr('data-scale', r.scale.toFixed(3)).attr('data-fits', r.fits ? '1' : '0');
   return r;
