@@ -27,6 +27,7 @@ WITHOUT ANY WARRANTY.
 | XMDS: log a refused CMS key, accept it with stray spaces or another case | `lib/Xmds/Soap.php`, `Soap3.php` to `Soap7.php` | `server-key.sh` |
 | Player faults: only for users who can see the display | `lib/Controller/PlayerFault.php`, `lib/Dependencies/Controllers.php` | `faults-ownership.sh` |
 | XMR: seal player actions without OpenSSL's RC4 when it is unavailable | `lib/XMR/PlayerAction.php` | `xmr-rc4.sh` |
+| XMR relay (Xibo's separate `xibo-xmr` 1.3, AGPL-3.0): pace ZeroMQ pushes, one per channel per poll, a poll every second, none next to the heartbeat, so players that read one message per network read get every one | `index.php`, `src/Entity/Queue.php` of the `ghcr.io/xibosignage/xibo-xmr:1.3` image | `xmr-pacing.sh` (the script holds the complete change) |
 | OAuth authorize page: return to it after signing in | `frontend/src/routes/index.tsx` | `authorize-login.sh` |
 | German: translations missing from 4.5.1's sign-in page | `locale/de.mo`, `locale/easycms/de.po` (new) | `translations.sh` |
 | Menu board products say which section they are in | `lib/Widget/DataType/Product.php`, `lib/Listener/MenuBoardProviderListener.php` | `menu-sections.sh` |
