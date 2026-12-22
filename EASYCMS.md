@@ -31,6 +31,7 @@ WITHOUT ANY WARRANTY.
 | OAuth authorize page: return to it after signing in | `frontend/src/routes/index.tsx` | `authorize-login.sh` |
 | German: translations missing from 4.5.1's sign-in page | `locale/de.mo`, `locale/easycms/de.po` (new) | `translations.sh` |
 | Menu board products say which section they are in | `lib/Widget/DataType/Product.php`, `lib/Listener/MenuBoardProviderListener.php` | `menu-sections.sh` |
+| Menu boards: a menu change runs Widget Sync at the next minute (runNow), as DataSets do | `lib/Service/DisplayNotifyService.php` | `menu-sync-now.sh` |
 | easyCMS widget types and templates | `custom/modules/` (new) | copied into the custom modules folder, then enabled |
 
 Each commit message explains the change. The PHP files in this branch are
