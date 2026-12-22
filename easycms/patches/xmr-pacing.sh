@@ -31,8 +31,16 @@
 # and src/Entity/Queue.php (a getItemWhere next to getItem). They are inside the image, not
 # mounted: run this again after every XMR upgrade or container re-creation (docker restart
 # keeps them). The relay is a long-running PHP process, so the container is restarted after
-# patching: every player's push connection drops for a few seconds and reconnects by itself;
-# messages queued at that moment are lost (screens still collect on their own schedule).
+# patching. Any relay restart (this one, an upgrade, a reboot) does this to the screens:
+#   - messages queued at that moment are lost (screens still collect on their own schedule);
+#   - WebSocket players (newer Android and Windows) reconnect at once but the relay refuses
+#     them ("onMessage: Invalid key" in its log) until the CMS sends its key again, which
+#     Regular Maintenance does every 5 minutes: up to 5 minutes without pushes;
+#   - Samsung and LG players (R417, ZeroMQ) reconnect only at a later check-in: their own
+#     retry after 70 quiet seconds calls connect without the address and fails, so the next
+#     RegisterDisplay that finds the address "changed" reconnects them. On 22 Dec 2026 one of
+#     two Upstairs Samsungs had still not reconnected after three check-ins; restarting the
+#     player app (or a power cycle) reconnects it.
 # It is safe to run twice (no restart then), keeps <file>.orig-<date> next to each file it
 # changes, and changes nothing if the code is not what it expects.
 # To undo: copy both .orig files back and restart the container.
@@ -41,7 +49,35 @@
 #   sh xibo/patches/xmr-pacing.sh easycms-dev-cms-xmr-1        (local dev CMS)
 #   sh xibo/patches/tests/xmr-pacing-test.sh                    (dry run on copies, no XMR)
 #   XMR_ROOT=/tmp/xmr-copy sh xibo/patches/xmr-pacing.sh --local  (patch a copy: a dry run)
+#   docker logs --since 10s xibo-cms-xmr-1 2>&1 | sh xibo/patches/xmr-pacing.sh --check-log
+#                                              (the after-restart check alone, changes nothing)
 set -eu
+
+# Reads the relay's log from just after the restart (stdin) and fails on real errors.
+# "onMessage: Invalid key" is expected there and is not one: the relay keeps the CMS key that
+# WebSocket players sign in with only in memory, so after any restart it refuses them until
+# the CMS sends the key again (Regular Maintenance, assertXmrKey, every 5 minutes). Those
+# players get their pushes again from then on; nothing needs doing.
+check_restart_log() {
+  log=$(cat)
+  real=$(printf '%s\n' "$log" | grep 'xmr.ERROR\|PHP Fatal\|PHP Parse' | grep -v 'onMessage: Invalid key' || true)
+  if [ -n "$real" ]; then
+    echo "xmr-pacing patch: the relay logged errors after the restart:" >&2
+    printf '%s\n' "$real" >&2
+    return 1
+  fi
+  if printf '%s\n' "$log" | grep -q 'onMessage: Invalid key'; then
+    echo "Newer players (WebSocket) cannot sign in to the relay until the CMS sends its key again"
+    echo "(Regular Maintenance, within 5 minutes); expected after a restart."
+  fi
+  return 0
+}
+
+if [ "${1:-}" = "--check-log" ]; then
+  check_restart_log
+  exit $?
+fi
+
 CONTAINER="${1:-xibo-cms-xmr-1}"
 # XMR_ROOT: the folder holding index.php and src/Entity/Queue.php.
 ROOT="${XMR_ROOT:-/opt/xmr}"
@@ -311,10 +347,7 @@ if grep -q '^CHANGED$' "$REPORT"; then
     docker logs --tail 20 "$CONTAINER" >&2
     exit 1
   }
-  if docker logs --since 10s "$CONTAINER" 2>&1 | grep -q 'xmr.ERROR\|PHP Fatal\|PHP Parse'; then
-    echo "xmr-pacing patch: $CONTAINER logged errors after the restart:" >&2
-    docker logs --since 10s "$CONTAINER" >&2
-    exit 1
-  fi
+  docker logs --since 10s "$CONTAINER" > "$REPORT" 2>&1 || true
+  check_restart_log < "$REPORT" || exit 1
 fi
 echo "XMR pacing patched in $CONTAINER."
