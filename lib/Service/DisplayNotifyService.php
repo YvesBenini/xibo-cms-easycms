@@ -805,6 +805,14 @@ class DisplayNotifyService implements DisplayNotifyServiceInterface
             return;
         }
 
+        // easyCMS menu-sync-now patch: begin (xibo/patches/menu-sync-now.sh in the easyCMS repo; edit it there).
+        // Screens read menu data from the widget data cache, which only Widget Sync rebuilds:
+        // run it at the next XTR minute instead of its next */3 turn, as notifyByDataSetId() does.
+        $this->store->update('UPDATE `task` SET `runNow` = 1 WHERE `class` LIKE :taskClassLike', [
+            'taskClassLike' => '%WidgetSyncTask%',
+        ]);
+        // easyCMS menu-sync-now patch: end
+
         $sql = '
            SELECT DISTINCT display.displayId, 
                 schedule.eventId, 
