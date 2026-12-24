@@ -2,6 +2,11 @@
 <!--
   easyCMS Welcome: the business name, a greeting and one practical line
   (Wi-Fi, today's host). Used by easyCMS Studio's "Welcome" design.
+  mode "clock" is Studio's "Logo & clock" design, the default screen's look
+  (scripts/white-label/players.mjs defaultScreenHtml): the logo in the
+  middle, the time and date at the top right in the screen's own language,
+  a line (the website) at the bottom, and the background colour with the
+  highlight glowing in from the bottom left while lights drift slowly.
   Deploy to custom/modules/ and enable once under Modules (see xibo/README.md).
   Designed at 1920 × 1080 and scaled to its region.
 -->
@@ -29,6 +34,14 @@
             <helpText>Set by easyCMS Studio: every photo this design uses, as [mediaId], so players download them. Xibo 4.5 does not link the photo of a media selector by itself.</helpText>
             <default></default>
         </property>
+        <property id="mode" type="dropdown" mode="single">
+            <title>Look</title>
+            <default>welcome</default>
+            <options>
+                <option name="welcome">Welcome: a greeting, the name and a line</option>
+                <option name="clock">Logo and clock: the logo, the time and date, a line at the bottom</option>
+            </options>
+        </property>
         <property id="eyebrow" type="text">
             <title>Small line above</title>
             <default>Welcome to</default>
@@ -44,6 +57,16 @@
         <property id="line" type="text">
             <title>Line below</title>
             <default>Free Wi-Fi · ask us for the password</default>
+        </property>
+        <property id="showDate" type="checkbox">
+            <title>Show the date</title>
+            <helpText>Logo and clock: the date under the time.</helpText>
+            <default>1</default>
+        </property>
+        <property id="clock" type="text">
+            <title>Clock: 12 or 24</title>
+            <helpText>Set by easyCMS Studio from Settings: 12 for 2:30 PM, 24 for 14:30, empty for the screen's own language</helpText>
+            <default></default>
         </property>
         <property id="displayFont" type="dropdown" mode="single">
             <title>Heading font</title>
@@ -69,6 +92,11 @@
             <title>Text colour</title>
             <default>#FFFFFF</default>
         </property>
+        <property id="accentColor" type="color">
+            <title>Highlight colour</title>
+            <helpText>Logo and clock: the glow from the bottom left.</helpText>
+            <default>#E02535</default>
+        </property>
         <property id="backgroundImage" type="mediaSelector">
             <title>Background photo</title>
             <helpText>Optional. A photo behind everything, tinted with the background colour so the words stay readable.</helpText>
@@ -84,11 +112,21 @@
         <width id="width">1920</width>
         <height id="height">1080</height>
         <twig><![CDATA[
+{% if mode == "clock" %}
+<div class="lc">
+  <div class="lc-l lc-l1" data-cycle="68"></div><div class="lc-l lc-l2" data-cycle="92"></div><div class="lc-l lc-l3" data-cycle="104"></div>
+  <div class="lc-sheen" data-cycle="18"></div><div class="lc-halo" data-cycle="7"></div>
+  <div class="lc-logo">{% if logo %}<img class="logo" alt="">{% else %}<div class="name">{{businessName}}</div>{% endif %}</div>
+  <div class="lc-clock"><div class="lc-t"></div>{% if showDate %}<div class="lc-d"></div>{% endif %}</div>
+  {% if line %}<div class="lc-url">{{line}}</div>{% endif %}
+</div>
+{% else %}
 <div class="welcome">
   {% if eyebrow %}<div class="eyebrow">{{eyebrow}}</div>{% endif %}
   {% if logo %}<img class="logo" alt="">{% else %}<div class="name">{{businessName}}</div>{% endif %}
   {% if line %}<div class="line">{{line}}</div>{% endif %}
 </div>
+{% endif %}
         ]]></twig>
         <style><![CDATA[
 @font-face { font-family: "easyCMS Quicksand"; src: url("[[assetId=easycms-quicksand]]") format("truetype"); font-weight: 300 700; }
@@ -117,6 +155,41 @@ body { background: {{backgroundColor}}; color: {{textColor}}; font-family: "easy
 /* A background photo, tinted with the background colour so the words stay readable. */
 .easycms-bg { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; }
 .easycms-tint { position: fixed; inset: 0; background: {{backgroundColor}}; z-index: -1; }
+/* Logo and clock (mode "clock"), at 1920 x 1080 as the default screen draws it at 1vh = 10.8px.
+   Old engines (Chrome 56 on Tizen 4, WebView 74): only transform and opacity move; no gap, inset,
+   min() or grid here. No entrance animation: the layout starts again every cycle, and the lights carry
+   on from where the clock says they are (onRender), so nothing jumps when it does. */
+.lc { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: {{textColor}}; }
+.lc-l { position: absolute; border-radius: 50%; will-change: transform; }
+.lc-l1 { width: 2496px; height: 2496px; left: -1056px; bottom: -1344px; animation: lc1 34s ease-in-out infinite alternate; }
+.lc-l2 { width: 2112px; height: 2112px; left: 192px; top: -576px; animation: lc2 46s ease-in-out infinite alternate; }
+.lc-l3 { width: 2304px; height: 2304px; right: -1152px; top: -1248px; animation: lc3 52s ease-in-out infinite alternate; }
+.lc-sheen { position: absolute; top: -50%; left: 0; width: 34%; height: 200%; will-change: transform;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.075) 50%, rgba(255,255,255,0));
+  transform: translate3d(-120%, 0, 0) rotate(20deg); animation: lcsh 18s cubic-bezier(.45,0,.25,1) infinite; }
+.lc-halo { position: absolute; left: 50%; top: 50%; width: 1296px; height: 648px; margin: -324px 0 0 -648px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.12), rgba(255,255,255,0)); animation: lcbr 7s ease-in-out infinite; }
+@keyframes lc1 { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(422px,-269px,0) scale(1.12); } }
+@keyframes lc2 { from { transform: translate3d(-230px,115px,0) scale(1.05); } to { transform: translate3d(307px,422px,0) scale(.92); } }
+@keyframes lc3 { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-346px,230px,0) scale(1.15); } }
+@keyframes lcsh { 0% { transform: translate3d(-120%,0,0) rotate(20deg); } 45%, 100% { transform: translate3d(420%,0,0) rotate(20deg); } }
+@keyframes lcbr { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.lc-logo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 0 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.lc-logo .logo { display: block; width: 691px; height: 400px; max-width: none; max-height: none; object-fit: contain; }
+.lc-logo .name { max-width: 100%; }
+.lc-clock { position: absolute; top: 54px; right: 59px; text-align: right; }
+.lc-t { font-family: var(--display-font); font-size: calc(108px * var(--s)); font-weight: 600; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.lc-t small { font-size: .38em; font-weight: 600; margin-left: .2em; letter-spacing: 0; opacity: .85; }
+.lc-d { font-size: calc(30px * var(--s)); opacity: .8; margin-top: 13px; white-space: nowrap; }
+.lc-url { position: absolute; left: 0; right: 0; bottom: 65px; padding: 0 120px; text-align: center; font-size: calc(32px * var(--s)); letter-spacing: .03em; opacity: .85; white-space: nowrap; }
+.portrait .lc { width: 1080px; height: 1920px; }
+.portrait .lc-logo { padding: 0 110px; }
+.portrait .lc-logo .logo { width: 799px; height: 560px; }
+.portrait .lc-clock { right: 0; left: 0; top: 108px; text-align: center; }
+.portrait .lc-t { font-size: calc(173px * var(--s)); }
+.portrait .lc-d { font-size: calc(43px * var(--s)); }
+.portrait .lc-url { font-size: calc(43px * var(--s)); bottom: 97px; padding: 0 80px; }
+@media (prefers-reduced-motion: reduce) { .lc * { animation: none !important; } }
         ]]></style>
     </stencil>
     <onRender><![CDATA[
@@ -149,8 +222,65 @@ var easycmsStyle = function (p, box, lines) {
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 };
-easycmsStyle(properties, '.welcome', '.name');
+var easycmsClock = properties.mode === 'clock';
+easycmsStyle(properties, easycmsClock ? '.lc-logo' : '.welcome', easycmsClock ? '.name, .lc-url' : '.name');
 if (properties.logo) $(target).find('.logo').attr('src', properties.logo);
+// Logo and clock: the colours (the same rule as Studio's preview, designs.js logoClockLook), the lights
+// carrying on where they were, and the time.
+if (easycmsClock) {
+  var lcRgb = function (c, d) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')) || /^#?([0-9a-f]{6})$/i.exec(d);
+    return [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); });
+  };
+  var lcMix = function (a, b, t) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }); };
+  var lcCss = function (c) { return 'rgb(' + c.join(',') + ')'; };
+  var lcGlow = function (c, a) {
+    var r = c.join(',');
+    return 'radial-gradient(closest-side, rgba(' + r + ',' + a + '), rgba(' + r + ',' + Math.round((a / 3) * 100) / 100 + ') 55%, rgba(' + r + ',0))';
+  };
+  var lcDark = lcRgb(properties.backgroundColor, '3F076C');
+  var lcAccent = lcRgb(properties.accentColor, 'E02535');
+  var lcMid = lcMix(lcDark, lcAccent, 0.4);
+  var lcBox = $(target).find('.lc');
+  // Over a background photo the tint is the colour, so the gradient stays off.
+  if (!properties.backgroundImage) {
+    lcBox[0].style.background = lcCss(lcDark) + ' linear-gradient(to top right, ' + lcCss(lcMid) + ' 0%, ' + lcCss(lcMix(lcMid, lcDark, 0.5)) + ' 30%, ' + lcCss(lcDark) + ' 65%, ' + lcCss(lcMix(lcDark, [0, 0, 0], 0.25)) + ' 100%)';
+  }
+  lcBox.find('.lc-l1')[0].style.background = lcGlow(lcAccent, 0.42);
+  lcBox.find('.lc-l2')[0].style.background = lcGlow(lcMix(lcAccent, [255, 255, 255], 0.15), 0.18);
+  lcBox.find('.lc-l3')[0].style.background = lcGlow([0, 0, 0], 0.55);
+  var lcNow = new Date().getTime() / 1000;
+  lcBox.find('[data-cycle]').each(function () {
+    var d = -(lcNow % parseFloat(this.getAttribute('data-cycle'))) + 's';
+    this.style.animationDelay = d;
+    this.style.webkitAnimationDelay = d;
+  });
+  // The time in the screen's own language and region, unless Studio's Settings chose 12 or 24 hours.
+  var lcEsc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  var lcPad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var lcTick = function () {
+    var now = new Date(), t = $(target).find('.lc-t')[0], d = $(target).find('.lc-d')[0];
+    if (!t) return;
+    try {
+      if (String(properties.clock) === '24') t.textContent = lcPad(now.getHours()) + ':' + lcPad(now.getMinutes());
+      else {
+        var f = new Intl.DateTimeFormat(undefined, String(properties.clock) === '12' ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: 'numeric', minute: '2-digit' });
+        if (f.formatToParts) {
+          t.innerHTML = f.formatToParts(now).map(function (p) {
+            return p.type === 'dayPeriod' ? '<small>' + lcEsc(p.value) + '</small>' : p.type === 'literal' && /^\s+$/.test(p.value) ? '' : lcEsc(p.value);
+          }).join('');
+        } else t.textContent = f.format(now);
+      }
+      if (d) d.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    } catch (e) {
+      t.textContent = now.toLocaleTimeString();
+      if (d) d.textContent = now.toLocaleDateString();
+    }
+  };
+  lcTick();
+  clearInterval(window.easycmsLcTimer);
+  window.easycmsLcTimer = setInterval(lcTick, 1000);
+}
 // A screen of another size (an LED wall, say 1024 × 512): the scaler fits the design as
 // drawn here and centres it, and the background colour fills the rest, instead of cropping.
 var easycmsTall = document.documentElement.classList.contains('portrait');
