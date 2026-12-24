@@ -181,6 +181,59 @@
             </property>
 
             <property type="header">
+                <title>Order and offers box</title>
+            </property>
+            <property id="cardOrder" type="textarea">
+                <title>Order of the cards</title>
+                <helpText>Set by easyCMS Studio: card names as a JSON list. Cards not named keep the menu order, after these.</helpText>
+                <default></default>
+            </property>
+            <property id="partOrder" type="textarea">
+                <title>Order inside each card</title>
+                <helpText>Set by easyCMS Studio: section names as a JSON list, e.g. ["Weed","Hash","Pre-rolls"]. Others keep the menu order, after these.</helpText>
+                <default></default>
+            </property>
+            <property id="partNames" type="textarea">
+                <title>Section titles on this design</title>
+                <helpText>Set by easyCMS Studio: a JSON object of a section title in the menu and the title shown, e.g. {"Wiet":"Weed"}.</helpText>
+                <default></default>
+            </property>
+            <property id="offerSections" type="textarea">
+                <title>Offers box: sections</title>
+                <helpText>Set by easyCMS Studio: the sections, as a JSON list of names, shown together in one card that stands out.</helpText>
+                <default></default>
+            </property>
+            <property id="offerTitle" type="text">
+                <title>Offers box: title</title>
+                <helpText>e.g. Special offers. Empty: Offers.</helpText>
+                <default></default>
+            </property>
+            <property id="offerColor" type="color">
+                <title>Offers box: colour</title>
+                <helpText>Its frame and tint. Empty: the brand colour.</helpText>
+                <default></default>
+            </property>
+            <property id="headingCaps" type="checkbox">
+                <title>Section titles in capitals</title>
+                <default>0</default>
+            </property>
+            <property id="fillHeight" type="checkbox">
+                <title>Fill the screen height</title>
+                <helpText>Each brand in its own column: the cards reach the bottom, the space shared out after the sections.</helpText>
+                <default>0</default>
+            </property>
+            <property id="promoWide" type="checkbox">
+                <title>Promo tile two columns wide</title>
+                <helpText>Each brand in its own column: the promo tile as a banner over two columns, at the bottom when the height is filled.</helpText>
+                <default>0</default>
+            </property>
+            <property id="compactRows" type="checkbox">
+                <title>Compact rows</title>
+                <helpText>Lines closer together, like a printed price list, so the text can be larger.</helpText>
+                <default>0</default>
+            </property>
+
+            <property type="header">
                 <title>Promo tile</title>
             </property>
             <property id="promoImage" type="mediaSelector">
@@ -559,21 +612,26 @@ function bwBrands(items, cfg) {
   }
   order.sort(function (a, b) { return a.code - b.code || (Number(a.id) || 0) - (Number(b.id) || 0); });
   var chosen = cfg.sections && cfg.sections.length ? cfg.sections : null;
+  // The offers box: these sections, wherever they are in the menu, as one card that stands out.
+  var offers = cfg.offerSections || [];
   var brands = [];
   var byBrand = {};
   for (var s = 0; s < order.length; s++) {
     var sc = order[s];
-    if (chosen) {
+    var offer = bwIndexOf(offers, sc.name) >= 0;
+    if (chosen && !offer) {
       var want = false;
       for (var c = 0; c < chosen.length; c++) if (chosen[c] === sc.name) want = true;
       if (!want) continue;
     }
     if (!sc.products.length) continue;
     var parts = bwSplitName(sc.name);
-    var key = parts.group.toLowerCase();
+    // In the offers box a section keeps its own name ("Holigram -- Hash" reads as Holigram Hash).
+    if (offer) parts = { group: cfg.offerTitle || 'Offers', part: parts.part ? parts.group + ' ' + parts.part : parts.group };
+    var key = (offer ? '~offers~' : '') + parts.group.toLowerCase();
     var brand = byBrand[key];
     if (!brand) {
-      brand = byBrand[key] = { name: parts.group, sections: [] };
+      brand = byBrand[key] = { name: parts.group, sections: [], offer: offer };
       brands.push(brand);
     }
     var panels = cfg.look === 'panels';
@@ -626,9 +684,48 @@ function bwBrands(items, cfg) {
         rows.push(base);
       }
     }
-    brand.sections.push({ id: sc.id, name: sc.name, label: parts.part, columns: columns, rows: rows });
+    // The design may call a section otherwise on the screen (partNames: { Wiet: 'Weed' }); its order still finds it by either name.
+    var renamed = bwRenamed(cfg.partNames, parts.part);
+    brand.sections.push({ id: sc.id, name: sc.name, label: renamed, was: parts.part, columns: columns, rows: rows });
   }
+  // The design's own order: the sections inside each card by their names
+  // (partOrder: "Weed, Hash, Pre-rolls"), then the cards (cardOrder). What
+  // neither names keeps the menu's order, after the ones named.
+  if (cfg.partOrder && cfg.partOrder.length) {
+    for (var bo = 0; bo < brands.length; bo++) {
+      brands[bo].sections = bwOrdered(brands[bo].sections, cfg.partOrder, function (x) { return bwIndexOf(cfg.partOrder, x.label) >= 0 ? x.label : x.was; });
+    }
+  }
+  if (cfg.cardOrder && cfg.cardOrder.length) brands = bwOrdered(brands, cfg.cardOrder, function (x) { return x.name; });
   return brands;
+}
+
+/** A section's title as the design names it (names: { from: to }, any case), or as it is. */
+function bwRenamed(names, label) {
+  if (!names || !label) return label;
+  var want = bwTrim(label).toLowerCase();
+  for (var k in names) if (Object.prototype.hasOwnProperty.call(names, k) && bwTrim(k).toLowerCase() === want && bwTrim(names[k])) return bwTrim(names[k]);
+  return label;
+}
+
+/** Where name is in list, ignoring case and spaces at the ends; -1 when it is not. */
+function bwIndexOf(list, name) {
+  var want = bwTrim(name).toLowerCase();
+  for (var i = 0; i < (list || []).length; i++) if (bwTrim(list[i]).toLowerCase() === want) return i;
+  return -1;
+}
+
+/** items in the order list names them (by nameOf), the others after them in their own order. */
+function bwOrdered(items, list, nameOf) {
+  var keyed = [];
+  for (var i = 0; i < items.length; i++) {
+    var at = bwIndexOf(list, nameOf(items[i]));
+    keyed.push({ x: items[i], k: at < 0 ? list.length : at, i: i });
+  }
+  keyed.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+  var out = [];
+  for (var j = 0; j < keyed.length; j++) out.push(keyed[j].x);
+  return out;
 }
 
 function bwCopy(o) {
@@ -738,20 +835,36 @@ function bwStack(atoms, n, m) {
   var cols = [];
   var opens = [];
   var heights = [];
+  var tops = [];
   for (var c = 0; c < n; c++) heights.push(0);
   for (var i = 0; i < atoms.length; i++) {
+    var size = m.padTop + atoms[i].h + m.padBottom;
+    // Two columns wide (the promo banner): the two neighbours that end highest, under the taller of them.
+    if (atoms[i].span === 2 && n >= 2) {
+      var pair = 0;
+      for (var c3 = 1; c3 < n - 1; c3++) if (Math.max(heights[c3], heights[c3 + 1]) < Math.max(heights[pair], heights[pair + 1]) - 0.01) pair = c3;
+      var under = Math.max(heights[pair], heights[pair + 1]);
+      var y2 = under > 0 ? under + m.gap : 0;
+      heights[pair] = heights[pair + 1] = y2 + size;
+      cols.push(pair);
+      opens.push(true);
+      tops.push(y2);
+      continue;
+    }
     var at = i;
     if (i >= n) {
       at = 0;
       for (var c2 = 1; c2 < n; c2++) if (heights[c2] < heights[at] - 0.01) at = c2;
     }
-    heights[at] += (heights[at] > 0 ? m.gap : 0) + m.padTop + atoms[i].h + m.padBottom;
+    var y = heights[at] > 0 ? heights[at] + m.gap : 0;
+    heights[at] = y + size;
     cols.push(at);
     opens.push(true);
+    tops.push(y);
   }
   var tallest = 0;
   for (var h = 0; h < n; h++) tallest = Math.max(tallest, heights[h]);
-  return { cols: cols, opens: opens, heights: heights, height: tallest };
+  return { cols: cols, opens: opens, heights: heights, height: tallest, tops: tops };
 }
 
 /* ------------------------------------------------------------------ */
@@ -831,6 +944,10 @@ function brandWall(root, cfg) {
   if (cfg.brandColumns) n = Math.max(1, Math.min(n, brands.length + (promo ? 1 : 0)));
   var colW = (W - gap * (n - 1)) / n;
   var maxScale = cfg.maxScale || 1.25;
+  // Each brand in its own column can fill the screen's height, and show the promo tile two columns wide.
+  var fill = !!cfg.brandColumns && !!cfg.fill;
+  var wide = !!cfg.brandColumns && !!cfg.promoWide && n >= 2;
+  var wideW = colW * 2 + gap;
 
   while (root.firstChild) root.removeChild(root.firstChild);
   bwCss(root, { position: 'relative', width: W + 'px', height: H + 'px', overflow: 'hidden' });
@@ -848,7 +965,9 @@ function brandWall(root, cfg) {
     // Lay every card out in one column of the final width and read each piece's height.
     while (stage.firstChild) stage.removeChild(stage.firstChild);
     for (var b = 0; b < built.length; b++) {
-      var card = bwCard(cfg, studio, k);
+      var card = bwCard(cfg, studio, k, built[b].offer);
+      if (wide && built[b].promo) card.style.width = wideW + 'px';
+      if (cfg.brandColumns && built[b].bare) card.style.paddingBottom = '0';
       card.appendChild(built[b].head);
       card.appendChild(built[b].cont);
       for (var s = 0; s < built[b].sections.length; s++) {
@@ -872,7 +991,7 @@ function brandWall(root, cfg) {
       var B = built[i];
       var contH = B.cont.offsetHeight;
       var headH = B.head.offsetHeight;
-      var whole0 = { h: headH, start: true, cont: 0, b: i, parts: [] };
+      var whole0 = { h: headH, start: true, cont: 0, b: i, parts: [], span: wide && B.promo ? 2 : 1 };
       for (var j = 0; j < B.sections.length; j++) {
         var S = B.sections[j];
         var titleH = (S.title ? S.title.offsetHeight : 0) + (S.sizeHead ? S.sizeHead.offsetHeight : 0);
@@ -950,6 +1069,7 @@ function brandWall(root, cfg) {
   var placed = got.placed || bwPlace(got.atoms, n, got.height, got.m) || bwPlace(got.atoms, n, 1e9, got.m);
   var used = 0;
   for (var h = 0; h < placed.heights.length; h++) used = Math.max(used, placed.heights[h]);
+  if (cfg.brandColumns) return bwDrawStack(root, cfg, studio, k, built, got, placed, { n: n, colW: colW, gap: gap, H: H, used: used, fill: fill, wide: wide, wideW: wideW });
   var top = Math.max(0, Math.floor((H - used) / 2));
   var columns = [];
   for (var c = 0; c < n; c++) {
@@ -963,7 +1083,7 @@ function brandWall(root, cfg) {
     var Bt = built[at.b];
     var P0 = at.parts[0];
     if (placed.opens[a]) {
-      card = bwCard(cfg, studio, k);
+      card = bwCard(cfg, studio, k, Bt.offer);
       if (columns[placed.cols[a]].firstChild) card.style.marginTop = gap + 'px';
       columns[placed.cols[a]].appendChild(card);
       if (at.start) card.appendChild(Bt.head);
@@ -990,6 +1110,91 @@ function brandWall(root, cfg) {
   return { scale: k, columns: n, height: used, fits: used <= H + 0.5 };
 }
 
+/**
+ * Each brand in its own column: every card whole, at the top bwStack gave it.
+ * fill: the block takes the screen's height. A promo tile goes to the bottom
+ * of its column(s), and in every column the space left is shared out after
+ * its sections, the price strip running on through it (a printed price list).
+ */
+function bwDrawStack(root, cfg, studio, k, built, got, placed, o) {
+  var col = cfg.colors || {};
+  var top = o.fill ? 0 : Math.max(0, Math.floor((o.H - o.used) / 2));
+  var columns = [];
+  for (var c = 0; c < o.n; c++) {
+    var colEl = bwEl('div', { position: 'absolute', left: Math.round(c * (o.colW + o.gap)) + 'px', top: top + 'px', width: Math.round(o.colW) + 'px' });
+    root.appendChild(colEl);
+    columns.push(colEl);
+  }
+  var drawn = [];
+  for (var a = 0; a < got.atoms.length; a++) {
+    var at = got.atoms[a];
+    var Bt = built[at.b];
+    var card = bwCard(cfg, studio, k, Bt.offer);
+    if (Bt.bare) bwCss(card, { background: 'transparent', boxShadow: 'none', paddingBottom: '0' });
+    var span = at.span === 2 && o.wide ? 2 : 1;
+    bwCss(card, { position: 'absolute', left: '0', top: Math.round(placed.tops[a]) + 'px', width: Math.round(span === 2 ? o.wideW : o.colW) + 'px' });
+    columns[placed.cols[a]].appendChild(card);
+    card.appendChild(Bt.head);
+    var ends = [];
+    for (var s = 0; s < Bt.sections.length; s++) {
+      var St = Bt.sections[s];
+      var last = null;
+      if (St.title) card.appendChild((last = St.title));
+      if (St.sizeHead) card.appendChild((last = St.sizeHead));
+      for (var r = 0; r < St.rows.length; r++) card.appendChild((last = St.rows[r]));
+      if (last) ends.push(last);
+    }
+    drawn.push({ el: card, col: placed.cols[a], span: span, top: placed.tops[a], promo: !!Bt.promo, ends: ends });
+  }
+  if (!o.fill) return { scale: k, columns: o.n, height: o.used, fits: o.used <= o.H + 0.5 };
+
+  // A promo tile sits on the bottom; the columns above it end a gap over it.
+  var limit = [];
+  for (var c2 = 0; c2 < o.n; c2++) limit.push(o.H);
+  for (var d = 0; d < drawn.length; d++) {
+    if (!drawn[d].promo) continue;
+    var tall = drawn[d].el.offsetHeight;
+    drawn[d].top = Math.max(drawn[d].top, o.H - tall);
+    drawn[d].el.style.top = Math.round(drawn[d].top) + 'px';
+    for (var c3 = drawn[d].col; c3 < drawn[d].col + drawn[d].span; c3++) limit[c3] = Math.min(limit[c3], drawn[d].top - o.gap);
+  }
+  for (var c4 = 0; c4 < o.n; c4++) {
+    var mine = [];
+    for (var d2 = 0; d2 < drawn.length; d2++) if (drawn[d2].col === c4 && !drawn[d2].promo) mine.push(drawn[d2]);
+    if (!mine.length) continue;
+    var tail = mine[mine.length - 1];
+    var left = limit[c4] - (tail.top + tail.el.offsetHeight);
+    var slots = 0;
+    for (var m2 = 0; m2 < mine.length; m2++) slots += mine[m2].ends.length;
+    if (left < 1 || !slots) continue;
+    var each = left / slots;
+    var shift = 0;
+    for (var m3 = 0; m3 < mine.length; m3++) {
+      var D = mine[m3];
+      D.top += shift;
+      D.el.style.top = Math.round(D.top) + 'px';
+      for (var e = 0; e < D.ends.length; e++) {
+        D.el.insertBefore(bwRunOn(D.ends[e], each, studio ? '' : col.strip), D.ends[e].nextSibling);
+        shift += each;
+      }
+    }
+  }
+  return { scale: k, columns: o.n, height: o.H, fits: o.used <= o.H + 0.5 };
+}
+
+/** Room after a section; in the classic look its price strip goes on down through it. */
+function bwRunOn(after, height, strip) {
+  var gapEl = bwEl('div', { position: 'relative', height: Math.round(height * 10) / 10 + 'px' });
+  gapEl.setAttribute('data-bw', 'runon');
+  var line = strip && after.bwLine;
+  if (!line) return gapEl;
+  for (var c = line.firstChild; c; c = c.nextSibling) {
+    if (c.nodeType !== 1 || c.getAttribute('data-bw') !== 'price') continue;
+    gapEl.appendChild(bwEl('div', { position: 'absolute', top: '0', bottom: '0', left: c.offsetLeft + 'px', width: c.offsetWidth + 'px', background: strip }));
+  }
+  return gapEl;
+}
+
 /** Card paddings at scale k. */
 function bwPads(cfg, studio, k) {
   var N = (Number((cfg.sizes || {}).name) || 23) * k;
@@ -998,16 +1203,18 @@ function bwPads(cfg, studio, k) {
   return { top: 0, bottom: Math.round(N * 0.3 * 10) / 10, side: 0 };
 }
 
-function bwCard(cfg, studio, k) {
+function bwCard(cfg, studio, k, offer) {
   var col = cfg.colors || {};
   var pad = bwPads(cfg, studio, k);
   var N = (Number((cfg.sizes || {}).name) || 23) * k;
   var panels = cfg.look === 'panels';
+  // The offers box stands out: a frame in the brand colour (inset, so it takes no room) over a tint of it.
+  var hl = offer ? col.offer || col.brand : '';
   return bwEl('div', {
     position: 'relative',
     boxSizing: 'border-box',
-    background: col.panel || '#1D2520',
-    boxShadow: panels && col.edge ? col.edge : 'none',
+    background: hl ? bwMix(col.panel || '#1D2520', hl, 0.14) : col.panel || '#1D2520',
+    boxShadow: hl ? 'inset 0 0 0 ' + Math.max(2, Math.round(N * 0.2)) + 'px ' + hl : panels && col.edge ? col.edge : 'none',
     padding: pad.top + 'px ' + pad.side + 'px ' + pad.bottom + 'px',
     // The Big menu's panels: a third of a row (a row is the name's size / 0.56).
     borderRadius: panels ? Math.round(N * 0.625) + 'px' : studio ? Math.round(N * 0.42) + 'px' : '0',
@@ -1060,6 +1267,7 @@ function bwBuild(brands, cfg, studio) {
         title.setAttribute('data-bw', s === 0 ? 'title' : 'title2');
         var tt = bwFlex(bwEl('div', { whiteSpace: 'nowrap', overflow: 'hidden', color: col.sectionText, fontWeight: studio ? '800' : '600', letterSpacing: studio ? '0.06em' : '0', background: studio ? 'none' : col.section, fontFamily: fonts.body }), 'center');
         tt.setAttribute('data-bw', 'titletext');
+        if (cfg.headingCaps) bwCss(tt, { textTransform: 'uppercase', fontWeight: studio ? '800' : '700', letterSpacing: '0.03em' });
         tt.appendChild(bwEl('span', {}, sc.label));
         if (studio) {
           var rule = bwGrow(bwEl('div', { height: '1px', background: bwRgba(col.text, 0.13) }), 1, 1, 'auto');
@@ -1084,7 +1292,7 @@ function bwBuild(brands, cfg, studio) {
       for (var r = 0; r < sc.rows.length; r++) rows.push(bwRow(sc.rows[r], r, cfg, studio, labels));
       secs.push({ title: title, sizeHead: sizeHead, rows: rows, columns: sc.columns });
     }
-    out.push({ head: head, cont: cont, sections: secs });
+    out.push({ head: head, cont: cont, sections: secs, offer: !!br.offer });
   }
   return out;
 }
@@ -1136,7 +1344,7 @@ function bwPromo(promo, cfg, studio, panels) {
     foot.appendChild(price);
   }
   if (promo.text || promo.price) rows.push(foot);
-  return { head: named.head, cont: named.cont, sections: [{ title: null, sizeHead: null, rows: rows, columns: null }], promo: true };
+  return { head: named.head, cont: named.cont, sections: [{ title: null, sizeHead: null, rows: rows, columns: null }], promo: true, bare: !!promo.image && !promo.title && !promo.text && !promo.price };
 }
 
 /** One line of the menu: the name (badges, the detail after it when it fits), the size, the prices. */
@@ -1250,6 +1458,9 @@ function bwSize(built, cfg, studio, k, line) {
   var P = (Number(sz.pack) || 18) * k;
   var D = (Number(sz.detail) || 16) * k;
   var PW = (Number(sz.priceWidth) || 64) * k;
+  // Compact rows (a printed price list): lines close together, so the text can be larger.
+  var tight = !!cfg.compact && !studio;
+  var LH = tight ? '1' : '1.2';
   var style = function (e) {
     var kind = e.getAttribute && e.getAttribute('data-bw');
     if (!kind) return;
@@ -1275,10 +1486,10 @@ function bwSize(built, cfg, studio, k, line) {
       st.padding = studio ? '0 0 ' + r1(N * 0.35) : r1(N * 0.15) + ' ' + r1(N * 0.35);
       if (!studio) st.marginBottom = r1(N * 0.25);
     } else if (kind === 'title' || kind === 'title2') {
-      st.padding = (kind === 'title2' ? r1(studio ? N * 0.6 : N * 0.35) : '0') + ' 0 ' + r1(N * 0.2);
+      st.padding = (kind === 'title2' ? r1(studio ? N * 0.6 : N * (tight ? 0.25 : 0.35)) : '0') + ' 0 ' + r1(N * (tight ? 0.15 : 0.2));
     } else if (kind === 'titletext') {
       st.fontSize = r1(Hd);
-      st.lineHeight = '1.3';
+      st.lineHeight = tight ? '1.2' : '1.3';
       if (!studio) st.padding = '0 ' + r1(N * 0.35);
     } else if (kind === 'rule') {
       st.marginLeft = r1(N * 0.5);
@@ -1291,7 +1502,7 @@ function bwSize(built, cfg, studio, k, line) {
       st.borderTop = studio && kind === 'row2' ? '1px solid ' + line : '0';
     } else if (kind === 'name') {
       st.fontSize = r1(N);
-      st.lineHeight = '1.2';
+      st.lineHeight = LH;
     } else if (kind === 'tag') {
       st.fontSize = r1(D * 0.8);
       st.lineHeight = '1.3';
@@ -1301,21 +1512,21 @@ function bwSize(built, cfg, studio, k, line) {
       st.paddingLeft = r1(N * 0.45);
     } else if (kind === 'under') {
       st.fontSize = r1(D);
-      st.lineHeight = '1.25';
-      st.marginTop = r1(N * 0.04);
+      st.lineHeight = tight ? '1' : '1.25';
+      st.marginTop = tight ? '0' : r1(N * 0.04);
       st.marginRight = r1(PW);
     } else if (kind === 'pack') {
       st.fontSize = r1(P);
       st.lineHeight = '1.2';
-      st.padding = '0 ' + r1(N * 0.45);
+      st.padding = '0 ' + r1(N * (tight ? 0.3 : 0.45));
     } else if (kind === 'price') {
       st.fontSize = e.parentNode && e.parentNode.getAttribute('data-bw') === 'sizehead' ? r1(P) : r1(N);
-      st.lineHeight = '1.2';
+      st.lineHeight = LH;
       st.minWidth = r1(PW);
-      st.paddingLeft = r1(N * 0.3);
+      st.paddingLeft = r1(N * (tight ? 0.2 : 0.3));
       if (!studio) {
-        st.paddingTop = r1(N * 0.08);
-        st.paddingBottom = r1(N * 0.08);
+        st.paddingTop = r1(N * (tight ? 0.03 : 0.08));
+        st.paddingBottom = r1(N * (tight ? 0.03 : 0.08));
         st.paddingRight = r1(N * 0.2);
       }
     } else if (kind === 'was') {
@@ -1404,7 +1615,7 @@ function bwBuildPanels(brands, cfg) {
       for (var r = 0; r < sc.rows.length; r++) rows.push(bwRowPanels(sc.rows[r], r, cfg));
       secs.push({ title: title, sizeHead: null, rows: rows, columns: null });
     }
-    out.push({ head: head, cont: cont, sections: secs });
+    out.push({ head: head, cont: cont, sections: secs, offer: !!br.offer });
   }
   return out;
 }
@@ -1613,7 +1824,7 @@ function bwConfig(p, W, H, items, logoOf, now) {
           brand: p.brandColor,
           brandText: bwOnBar(p.brandColor)
         }
-      : { panel: p.panelColor, text: p.textColor, muted: p.mutedColor, price: p.priceColor, brand: p.brandColor, brandText: p.brandTextColor, section: p.sectionColor, sectionText: p.sectionTextColor, strip: p.stripColor },
+      : { panel: p.panelColor, text: p.textColor, muted: p.mutedColor, price: p.priceColor, brand: p.brandColor, brandText: p.brandTextColor, section: p.sectionColor, sectionText: p.sectionTextColor, strip: p.stripColor, offer: p.offerColor || '' },
     sizes: { name: num(p.nameSize, 16), brand: num(p.brandSize, 25), heading: num(p.headingSize, 12), pack: num(p.packSize, 13), detail: num(p.detailSize, 11), priceWidth: num(p.priceWidth, 51) },
     fonts: {
       body: p.textFont ? font(p.textFont) : studio || panels ? BW_DISPLAY.nunito : BW_BARLOW,
@@ -1636,6 +1847,16 @@ function bwConfig(p, W, H, items, logoOf, now) {
       return '';
     },
     brandColumns: p.brandColumns === true || String(p.brandColumns) === '1',
+    // The design's own order and offers box (empty: the menu's order, no box).
+    cardOrder: json(p.cardOrder, []),
+    partOrder: json(p.partOrder, []),
+    partNames: json(p.partNames, {}),
+    offerSections: json(p.offerSections, []),
+    offerTitle: bwTrim(p.offerTitle),
+    headingCaps: p.headingCaps === true || String(p.headingCaps) === '1',
+    fill: p.fillHeight === true || String(p.fillHeight) === '1',
+    promoWide: p.promoWide === true || String(p.promoWide) === '1',
+    compact: p.compactRows === true || String(p.compactRows) === '1',
     // logoOf('promo'): the URL of property promoImage.
     promo: { title: bwTrim(p.promoTitle), text: bwTrim(p.promoText), price: bwTrim(p.promoPrice), ratio: num(p.promoRatio, 0), image: logoOf ? logoOf('promo') || '' : '' },
     now: now || new Date()

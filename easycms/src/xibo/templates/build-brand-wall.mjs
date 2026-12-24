@@ -88,6 +88,18 @@ ${header('Brand logos')}
 ${prop('logoNames', 'text', 'Brands with a logo', '[]', 'Set by easyCMS Studio: a JSON list of brand names, the first one showing Logo 1, and so on.')}
 ${Array.from({ length: LOGOS }, (_, i) => prop(`logo${i + 1}`, 'mediaSelector', `Logo ${i + 1}`, null)).join('\n')}
 
+${header('Order and offers box')}
+${prop('cardOrder', 'textarea', 'Order of the cards', '', 'Set by easyCMS Studio: card names as a JSON list. Cards not named keep the menu order, after these.')}
+${prop('partOrder', 'textarea', 'Order inside each card', '', 'Set by easyCMS Studio: section names as a JSON list, e.g. ["Weed","Hash","Pre-rolls"]. Others keep the menu order, after these.')}
+${prop('partNames', 'textarea', 'Section titles on this design', '', 'Set by easyCMS Studio: a JSON object of a section title in the menu and the title shown, e.g. {"Wiet":"Weed"}.')}
+${prop('offerSections', 'textarea', 'Offers box: sections', '', 'Set by easyCMS Studio: the sections, as a JSON list of names, shown together in one card that stands out.')}
+${prop('offerTitle', 'text', 'Offers box: title', '', 'e.g. Special offers. Empty: Offers.')}
+${prop('offerColor', 'color', 'Offers box: colour', '', 'Its frame and tint. Empty: the brand colour.')}
+${prop('headingCaps', 'checkbox', 'Section titles in capitals', '0')}
+${prop('fillHeight', 'checkbox', 'Fill the screen height', '0', 'Each brand in its own column: the cards reach the bottom, the space shared out after the sections.')}
+${prop('promoWide', 'checkbox', 'Promo tile two columns wide', '0', 'Each brand in its own column: the promo tile as a banner over two columns, at the bottom when the height is filled.')}
+${prop('compactRows', 'checkbox', 'Compact rows', '0', 'Lines closer together, like a printed price list, so the text can be larger.')}
+
 ${header('Promo tile')}
 ${prop('promoImage', 'mediaSelector', 'Picture', null, 'Shown after the brands, at its own proportions. A tile shows when it has a picture or a title.')}
 ${prop('promoRatio', 'number', 'Picture height / width', '', "Set by easyCMS Studio from the picture. Empty: 9 / 16.")}
